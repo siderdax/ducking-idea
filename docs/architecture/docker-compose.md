@@ -44,7 +44,7 @@ NUXT_OAUTH_GOOGLE_CLIENT_SECRET=<선택>
 - Google Cloud Console → APIs & Services → Credentials → OAuth client ID (Web application)
 - Authorized redirect URI: `http://localhost:3000/auth/google`
 
-외부 도메인으로 배포할 때는 `NUXT_APP_URL`과 각 제공자의 callback URL을 그 도메인으로 바꾼다.
+외부 도메인으로 배포할 때는 `NUXT_APP_URL`과 각 제공자의 callback URL을 그 도메인으로 바꾼다. `APP_PORT`를 3000이 아닌 값으로 바꿨다면 callback URL도 그 포트에 맞춰야 한다.
 
 ## 실행
 

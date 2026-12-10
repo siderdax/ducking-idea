@@ -57,9 +57,12 @@ LangGraph Agent Server :2024
 cp .env.example .env
 # .env에서 NUXT_APP_SECRET(32자 이상)을 설정
 docker compose up --build
+
+# 호스트 3000 포트가 이미 사용 중이면
+APP_PORT=3200 docker compose up --build
 ```
 
-- 앱: http://localhost:3000
+- 앱: http://localhost:3000 (또는 `APP_PORT`로 지정한 포트)
 - 에이전트 상태: `GET /api/health` → `{ "ok": true, "agent": true }`
 
 ### OAuth 설정
