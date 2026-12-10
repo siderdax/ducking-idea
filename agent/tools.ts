@@ -101,9 +101,9 @@ const createNote = tool(
   },
   {
     name: 'create_note',
-    description: '새 아이디어 노트를 저장한다. 사용자가 명시적으로 저장을 요청했을 때만 사용한다.',
+    description: '새 아이디어 노트를 저장한다. 제목은 본문에서 짧게 만들고, 유형은 내용을 보고 추론한다.',
     schema: z.object({
-      title: z.string().min(1).max(200),
+      title: z.string().max(200).optional().default(''),
       body: z.string().max(50000).optional().default(''),
       type: noteType.optional().default('idea'),
       status: noteStatus.optional().default('seed'),

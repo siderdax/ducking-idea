@@ -1,26 +1,28 @@
-export function formatRelative(value: string, nowDate = new Date()): string {
+export function formatRelative(value: string, nowDate = new Date(), locale = 'ko'): string {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return ''
 
   const diff = Math.max(nowDate.getTime() - date.getTime(), 0)
   const minutes = Math.floor(diff / 60000)
-  if (minutes < 1) return '방금 전'
-  if (minutes < 60) return `${minutes}분 전`
+
+  if (minutes < 1) return locale === 'en' ? 'just now' : '방금 전'
+
+  const formatter = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
+  if (minutes < 60) return formatter.format(-minutes, 'minute')
 
   const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours}시간 전`
+  if (hours < 24) return formatter.format(-hours, 'hour')
 
   const days = Math.floor(hours / 24)
-  if (days === 1) return '어제'
-  if (days < 7) return `${days}일 전`
+  if (days < 7) return formatter.format(-days, 'day')
 
-  return new Intl.DateTimeFormat('ko-KR', { month: 'short', day: 'numeric' }).format(date)
+  return new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }).format(date)
 }
 
-export function formatDate(value: string): string {
+export function formatDate(value: string, locale = 'ko'): string {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return ''
-  return new Intl.DateTimeFormat('ko-KR', {
+  return new Intl.DateTimeFormat(locale, {
     year: 'numeric',
     month: 'long',
     day: 'numeric'

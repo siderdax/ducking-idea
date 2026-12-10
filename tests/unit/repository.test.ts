@@ -31,8 +31,13 @@ describe('notes', () => {
     expect(note.id).toMatch(/^[0-9a-f-]{36}$/)
   })
 
-  it('rejects an empty title', () => {
+  it('rejects an empty title and body', () => {
     expect(() => repo.createNote({ title: '   ' })).toThrow()
+  })
+
+  it('derives a title from the first body line', () => {
+    const note = repo.createNote({ body: '# 첫 줄 제목\n본문 내용' })
+    expect(note.title).toBe('첫 줄 제목')
   })
 
   it('lists, searches and filters notes', () => {

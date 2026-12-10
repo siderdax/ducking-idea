@@ -26,7 +26,7 @@ test.describe('조립실', () => {
 
     await page.getByTestId('assembly-brief').fill('## 문제\n테스트 브리프')
     await page.getByTestId('assembly-save').click()
-    await expect(page.getByText('조립을 저장했습니다.', { exact: true })).toBeVisible()
+    await expect(page.getByText('저장됨', { exact: true })).toBeVisible()
 
     await page.getByTestId('assembly-agent').click()
     await expect(page).toHaveURL(/\/chat\?prompt=/)

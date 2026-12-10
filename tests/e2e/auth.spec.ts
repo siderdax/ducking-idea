@@ -8,7 +8,16 @@ test.describe('인증', () => {
 
     await expect(page).toHaveURL(/\/login/)
     await expect(page.getByText('Ducking Idea').first()).toBeVisible()
-    await expect(page.getByText('소셜 로그인 설정이 필요합니다.')).toBeVisible()
+
+    const providers = await page.request.get('/api/auth/providers').then(response => response.json()) as {
+      github: boolean
+      google: boolean
+    }
+    if (providers.github || providers.google) {
+      await expect(page.getByTestId('login-github')).toBeVisible()
+    } else {
+      await expect(page.getByText('소셜 로그인 설정')).toBeVisible()
+    }
   })
 
   test('테스트 세션으로 로그인하고 로그아웃할 수 있다', async ({ page }) => {

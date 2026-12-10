@@ -3,7 +3,11 @@ import type { Note } from '~~/shared/types'
 
 const props = defineProps<{ note: Note }>()
 
-const snippet = computed(() => truncate(props.note.body))
+const snippet = computed(() => {
+  const lines = props.note.body.trim().split('\n')
+  const rest = lines.slice(1).join('\n').trim()
+  return truncate(rest)
+})
 const domain = computed(() => domainOf(props.note.url))
 </script>
 
@@ -14,10 +18,7 @@ const domain = computed(() => domainOf(props.note.url))
       :ui="{ body: 'p-4 sm:p-5' }"
     >
       <div class="flex items-start justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <TypeBadge :type="note.type" />
-          <StatusBadge :status="note.status" />
-        </div>
+        <StatusBadge :status="note.status" />
         <UIcon
           v-if="note.favorite"
           name="i-lucide-star"

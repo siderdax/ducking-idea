@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import type { Note } from '~~/shared/types'
 
+const { t } = useI18n()
 const { open } = useQuickCapture()
 const toast = useToast()
 const fileInput = ref<HTMLInputElement | null>(null)
 
 const state = reactive({
-  title: '',
   body: '',
-  type: 'idea' as Note['type'],
   tags: [] as string[],
   url: ''
 })
@@ -19,17 +18,15 @@ const ocrMessage = ref('')
 
 watch(open, (value) => {
   if (!value) return
-  state.title = ''
   state.body = ''
-  state.type = 'idea'
   state.tags = []
   state.url = ''
   ocrMessage.value = ''
 })
 
 async function save() {
-  if (!state.title.trim()) {
-    toast.add({ title: '제목을 입력하세요.', color: 'error', icon: 'i-lucide-circle-alert' })
+  if (!state.body.trim()) {
+    toast.add({ title: t('capture.bodyRequired'), color: 'error', icon: 'i-lucide-circle-alert' })
     return
   }
 
@@ -38,16 +35,17 @@ async function save() {
     const note = await $fetch<Note>('/api/notes', {
       method: 'POST',
       body: {
-        ...state,
+        body: state.body,
+        tags: state.tags,
         url: normalizeUrl(state.url)
       }
     })
-    toast.add({ title: '아이디어를 저장했습니다.', color: 'success', icon: 'i-lucide-check' })
+    toast.add({ title: t('toast.saved'), color: 'success', icon: 'i-lucide-check' })
     open.value = false
     await navigateTo(`/notes/${note.id}`)
   } catch (error) {
     toast.add({
-      title: '저장하지 못했습니다.',
+      title: t('toast.saveFailed'),
       description: errorMessage(error),
       color: 'error',
       icon: 'i-lucide-circle-alert'
@@ -71,7 +69,7 @@ async function onFileChange(event: Event) {
       body: { image }
     })
     state.body = state.body.trim() ? `${state.body.trim()}\n\n${result.text}` : result.text
-    ocrMessage.value = 'OCR로 텍스트를 채웠습니다. 내용을 확인한 뒤 저장하세요.'
+    ocrMessage.value = t('capture.ocrDone')
   } catch (error) {
     ocrMessage.value = errorMessage(error)
   } finally {
@@ -84,47 +82,42 @@ async function onFileChange(event: Event) {
 <template>
   <UModal
     v-model:open="open"
-    title="새 아이디어"
-    description="지금 떠오른 생각을 짧게 남겨두세요. 나중에 다듬어도 됩니다."
-    :ui="{ content: 'sm:max-w-xl' }"
+    :title="t('capture.title')"
+    :description="t('capture.description')"
+    :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-2xl' }"
   >
     <template #content>
-      <UCard>
+      <UCard :ui="{ body: 'p-4 sm:p-6' }">
+        <template #header>
+          <div>
+            <h2 class="text-base font-bold">{{ t('capture.title') }}</h2>
+            <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">{{ t('capture.description') }}</p>
+          </div>
+        </template>
         <form class="space-y-4" @submit.prevent="save">
-          <UFormField label="제목" required>
-            <UInput
-              v-model="state.title"
-              placeholder="한 줄로 요약"
-              autofocus
-              data-testid="quick-capture-title"
-            />
-          </UFormField>
-
-          <UFormField label="메모">
+          <UFormField :label="t('capture.body')" required>
             <UTextarea
               v-model="state.body"
-              :rows="6"
-              placeholder="떠오른 대로 적어보세요."
+              :rows="7"
+              class="w-full"
+              :placeholder="t('capture.bodyPlaceholder')"
+              autofocus
               data-testid="quick-capture-body"
             />
           </UFormField>
 
-          <div class="grid gap-4 sm:grid-cols-2">
-            <UFormField label="유형">
-              <USelect v-model="state.type" :items="TYPE_OPTIONS" />
-            </UFormField>
-            <UFormField label="링크">
-              <UInput
-                v-model="state.url"
-                icon="i-lucide-link"
-                placeholder="YouTube 또는 사이트 URL"
-                data-testid="quick-capture-url"
-              />
-            </UFormField>
-          </div>
+          <UFormField :label="t('capture.url')">
+            <UInput
+              v-model="state.url"
+              icon="i-lucide-link"
+              class="w-full"
+              :placeholder="t('capture.urlPlaceholder')"
+              data-testid="quick-capture-url"
+            />
+          </UFormField>
 
-          <UFormField label="태그">
-            <TagInput v-model="state.tags" />
+          <UFormField :label="t('capture.tags')">
+            <TagInput v-model="state.tags" class="w-full" />
           </UFormField>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -133,12 +126,11 @@ async function onFileChange(event: Event) {
               color="neutral"
               variant="subtle"
               icon="i-lucide-camera"
+              :label="t('capture.ocr')"
               :loading="ocrLoading"
               data-testid="quick-capture-ocr"
               @click="fileInput?.click()"
-            >
-              종이 메모 촬영
-            </UButton>
+            />
             <input
               ref="fileInput"
               type="file"
@@ -147,9 +139,7 @@ async function onFileChange(event: Event) {
               class="hidden"
               @change="onFileChange"
             >
-            <span class="text-xs text-stone-500 dark:text-stone-400">
-              사진에서 텍스트를 추출합니다. 저장 전에 확인하세요.
-            </span>
+            <span class="text-xs text-stone-500 dark:text-stone-400">{{ t('capture.ocrHint') }}</span>
           </div>
 
           <UAlert
@@ -164,18 +154,16 @@ async function onFileChange(event: Event) {
               type="button"
               color="neutral"
               variant="ghost"
+              :label="t('common.cancel')"
               @click="open = false"
-            >
-              취소
-            </UButton>
+            />
             <UButton
               type="submit"
               icon="i-lucide-plus"
+              :label="t('common.save')"
               :loading="saving"
               data-testid="quick-capture-save"
-            >
-              저장
-            </UButton>
+            />
           </div>
         </form>
       </UCard>

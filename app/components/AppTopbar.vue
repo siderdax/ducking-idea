@@ -1,15 +1,16 @@
 <script setup lang="ts">
+const { t } = useI18n()
 const route = useRoute()
 const { openCapture } = useQuickCapture()
 const sidebarOpen = useState('sidebar-open', () => false)
 const search = ref('')
 
 const pageTitle = computed(() => {
-  if (route.path === '/') return '대시보드'
-  if (route.path.startsWith('/notes')) return '노트'
-  if (route.path.startsWith('/assemblies')) return '조립실'
-  if (route.path.startsWith('/chat')) return '에이전트'
-  return 'Ducking Idea'
+  if (route.path === '/') return t('nav.dashboard')
+  if (route.path.startsWith('/notes')) return t('nav.notes')
+  if (route.path.startsWith('/assemblies')) return t('nav.assemblies')
+  if (route.path.startsWith('/chat')) return t('nav.agent')
+  return t('app.name')
 })
 
 function submitSearch() {
@@ -51,7 +52,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         color="neutral"
         variant="ghost"
         square
-        aria-label="메뉴 열기"
+        :aria-label="t('common.open')"
         data-testid="mobile-menu"
         @click="sidebarOpen = true"
       />
@@ -62,7 +63,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           id="global-search"
           v-model="search"
           icon="i-lucide-search"
-          placeholder="검색 (⌘K)"
+          :placeholder="t('common.search')"
           class="w-full max-w-xs"
           data-testid="global-search"
           @keydown.enter.prevent="submitSearch"
@@ -70,7 +71,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         <UButton
           class="hidden sm:inline-flex"
           icon="i-lucide-plus"
-          label="새 아이디어"
+          :label="t('common.newIdea')"
           data-testid="topbar-quick-capture"
           @click="openCapture"
         />
@@ -78,7 +79,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           class="sm:hidden"
           icon="i-lucide-plus"
           square
-          aria-label="새 아이디어"
+          :aria-label="t('common.newIdea')"
           @click="openCapture"
         />
         <UButton
@@ -87,7 +88,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           color="neutral"
           variant="subtle"
           square
-          aria-label="에이전트와 대화"
+          :aria-label="t('nav.agent')"
         />
       </div>
     </div>

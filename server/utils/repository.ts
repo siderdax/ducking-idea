@@ -37,6 +37,20 @@ function assertTitle(title: string) {
   return trimmed
 }
 
+function deriveTitle(body: string) {
+  const firstLine = body
+    .trim()
+    .split('\n')
+    .map(line => line.trim())
+    .find(Boolean) ?? ''
+
+  return firstLine
+    .replace(/^#+\s*/, '')
+    .replace(/^[-*+]\s+/, '')
+    .slice(0, 80)
+    .trim()
+}
+
 function assertType(type: string): asserts type is NoteType {
   if (!NOTE_TYPES.includes(type as NoteType)) throw new Error(`알 수 없는 노트 유형: ${type}`)
 }
@@ -334,7 +348,10 @@ export function createRepository(db: DatabaseSync): Repository {
   }
 
   function createNote(input: CreateNoteInput, userId = 'local'): Note {
-    const title = assertTitle(input.title)
+    const body = input.body ?? ''
+    const title = (input.title ?? '').trim() || deriveTitle(body)
+    if (!title) throw new Error('메모를 입력하세요.')
+
     const type = input.type ?? 'idea'
     const status = input.status ?? 'seed'
     assertType(type)
@@ -352,7 +369,7 @@ export function createRepository(db: DatabaseSync): Repository {
         id,
         userId,
         title,
-        input.body ?? '',
+        body,
         type,
         status,
         input.favorite ? 1 : 0,
@@ -490,15 +507,20 @@ export function createRepository(db: DatabaseSync): Repository {
       existingConditions.push('user_id = ?')
       existingParams.push(userId)
     }
-    const existing = db.prepare(`SELECT id FROM notes WHERE ${existingConditions.join(' AND ')}`).get(...existingParams)
+    const existing = db.prepare(`SELECT id, title, body FROM notes WHERE ${existingConditions.join(' AND ')}`).get(...existingParams) as Row | undefined
     if (!existing) return null
 
     const sets: string[] = []
     const params: unknown[] = []
 
-    if (input.title !== undefined) {
+    const nextBody = input.body ?? asString(existing.body)
+    if (input.title !== undefined || input.body !== undefined) {
+      const nextTitle = input.title !== undefined
+        ? (input.title.trim() || deriveTitle(nextBody))
+        : deriveTitle(nextBody)
+      if (!nextTitle) throw new Error('메모를 입력하세요.')
       sets.push('title = ?')
-      params.push(assertTitle(input.title))
+      params.push(nextTitle)
     }
     if (input.body !== undefined) {
       sets.push('body = ?')

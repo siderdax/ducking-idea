@@ -8,17 +8,30 @@ export const noteTypeSchema = z.enum(NOTE_TYPES)
 export const noteStatusSchema = z.enum(NOTE_STATUSES)
 export const assemblyStatusSchema = z.enum(ASSEMBLY_STATUSES)
 
-export const createNoteSchema = z.object({
-  title: z.string().trim().min(1, '제목을 입력하세요.').max(200),
-  body: z.string().max(50000).optional().default(''),
-  type: noteTypeSchema.optional().default('idea'),
-  status: noteStatusSchema.optional().default('seed'),
-  tags: z.array(tagSchema).max(10).optional().default([]),
-  url: urlSchema.optional().default(''),
-  favorite: z.boolean().optional().default(false)
-})
+const noteFields = {
+  title: z.string().trim().max(200),
+  body: z.string().max(50000),
+  type: noteTypeSchema,
+  status: noteStatusSchema,
+  tags: z.array(tagSchema).max(10),
+  url: urlSchema,
+  favorite: z.boolean()
+}
 
-export const updateNoteSchema = createNoteSchema.partial()
+export const createNoteSchema = z.object({
+  title: noteFields.title.optional().default(''),
+  body: noteFields.body.optional().default(''),
+  type: noteFields.type.optional().default('idea'),
+  status: noteFields.status.optional().default('seed'),
+  tags: noteFields.tags.optional().default([]),
+  url: noteFields.url.optional().default(''),
+  favorite: noteFields.favorite.optional().default(false)
+}).refine(
+  data => Boolean(data.title.trim() || data.body.trim()),
+  { message: '메모를 입력하세요.', path: ['body'] }
+)
+
+export const updateNoteSchema = z.object(noteFields).partial()
 
 export const linkNoteSchema = z.object({
   targetId: z.string().min(1)

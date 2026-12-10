@@ -11,6 +11,7 @@
 ## 디자인
 
 - [Nuxt UI 쇼케이스 조사](./showcase/nuxt-ui-showcase-research.md) — 12개 사례, 횡단 패턴, 적용 결정
+- [UI 점검 기록](./product/ui-audit.md) — Playwright 데스크톱/모바일 점검, 수정 내역
 - [타이포그래피](./design/typography.md) — 나눔고딕 + JetBrains Mono, 타입 스케일, 한글 조판
 
 ## 아키텍처

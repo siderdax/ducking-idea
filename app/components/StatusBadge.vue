@@ -2,6 +2,7 @@
 import type { NoteStatus } from '~~/shared/types'
 
 defineProps<{ status: NoteStatus }>()
+const { statusLabels } = useLabels()
 </script>
 
 <template>
@@ -9,6 +10,6 @@ defineProps<{ status: NoteStatus }>()
     :color="STATUS_COLORS[status]"
     variant="soft"
     size="sm"
-    :label="STATUS_LABELS[status]"
+    :label="statusLabels[status]"
   />
 </template>

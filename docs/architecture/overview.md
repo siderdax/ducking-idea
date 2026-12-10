@@ -46,6 +46,8 @@ Nuxt 앱 :3000
 노트 상태: `seed` → `incubating` → `validating` → `building` → `archived`  
 조립 상태: `draft`, `active`, `archived`
 
+UI에서는 제목·유형 입력을 노출하지 않는다. 제목은 본문 첫 줄에서 자동 생성되고, 유형은 기본 `idea`로 저장된 뒤 에이전트가 내용을 보고 보정할 수 있다.
+
 ## API
 
 | 메서드 | 경로 | 설명 |
@@ -71,7 +73,7 @@ Nuxt 앱 :3000
 ## 에이전트
 
 - 그래프: `agent/graph.ts`의 `createDeepAgent({ model, tools, systemPrompt })`.
-- 모델: OpenAI 호환 API (`OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL`).
+- 모델: Steelcup vLLM `DeepSeek-V4.1-Flash-1017` (`OPENAI_BASE_URL=http://192.168.50.29:8000/v1`, `OPENAI_MODEL=DeepSeek-V4.1-Flash-1017`, 키는 `.env`). OpenAI 호환 API로 교체 가능.
 - 도구: `search_notes`, `get_note`, `list_recent_notes`, `create_note`, `update_note`, `link_notes`, `list_tags`, `get_stats`, `resurface_ideas`, `create_assembly`, `get_assembly`, `list_assemblies`, `add_note_to_assembly`.
 - 사용자 스코프: 브라우저가 `stream.submit(..., { config: { configurable: { userId } } })`로 로그인 사용자 ID를 전달하고, 각 도구가 `config.configurable.userId`를 읽어 repository를 호출한다.
 - 프론트엔드: `@langchain/vue`의 `useStream({ apiUrl: '/api/agent', assistantId: 'idea_agent' })`. AI SDK는 사용하지 않는다.
@@ -93,11 +95,19 @@ Nuxt 앱 :3000
 - 상세 화면에서 YouTube는 임베드, 일반 사이트는 도메인 링크 카드로 보여준다.
 - 에이전트 도구도 `url`을 저장/수정할 수 있다.
 
+## UI / i18n
+
+- `@nuxtjs/i18n`의 `no_prefix` 전략으로 한국어/English 리소스를 사용한다. 브라우저 언어를 자동 감지하고, 사이드바의 지구본 아이콘으로 수동 전환한다.
+- 라이트/다크 토글은 아이콘 버튼이다. 테마 프리셋은 현재 제외(추후 검토).
+- `UApp`의 `locale`에 Nuxt UI 로케일을 연결해 내장 컴포넌트 문자열도 현지화한다.
+- `RelativeTime`은 현재 로케일 기준 상대 시간을 표시한다.
+
 ## 테스트
 
-- 단위: Vitest — repository(사용자 스코프 포함), 포맷/URL/채팅 매핑 유틸.
+- 단위: Vitest — repository(사용자 스코프 포함), 포맷/URL/채팅 매핑 유틸, Zod 부분 수정 스키마.
 - 통합: mock OpenAI 호환 서버를 띄우고 `idea_agent`를 직접 실행한다. `configurable.userId`를 전달해 `search_notes` → `create_assembly` 도구가 실제로 호출되는지, SQLite에 조립과 2개 노트가 저장되는지 검증한다.
-- E2E: Playwright — 인증/로그아웃/사용자 분리, 노트 CRUD/검색/즐겨찾기/연결, 조립 생성/노트 추가/브리프/에이전트 이동, 모바일 메뉴/OCR 진입점, 채팅 오프라인 상태, mock vision 응답을 사용한 `/api/ocr` 성공 호출.
+- 실제 모델: `RUN_REAL_AGENT=1 pnpm test:real-agent`로 Steelcup vLLM 모델의 `search_notes` 호출을 검증한다(기본은 skip).
+- E2E: Playwright — 인증/로그아웃/사용자 분리, 노트 CRUD/검색/즐겨찾기/연결, 조립 생성/노트 추가/브리프/에이전트 이동, 모바일 메뉴/OCR 진입점, 채팅 오프라인 상태, mock vision `/api/ocr`, 테마/언어 전환.
 - E2E는 `AUTH_TEST_MODE=1`, 별도 SQLite DB(`.data/e2e.db`), mock OpenAI 서버(`:4010`)를 사용한다.
 
 ## 보안/한계

@@ -11,45 +11,45 @@ test.describe('노트', () => {
     await gotoHydrated(page, '/')
 
     await page.getByTestId('topbar-quick-capture').click()
-    await expect(page.getByTestId('quick-capture-title')).toBeVisible()
-    await page.getByTestId('quick-capture-title').fill(title)
-    await page.getByTestId('quick-capture-body').fill('빠른 캡처로 만든 본문')
+    await expect(page.getByTestId('quick-capture-body')).toBeVisible()
+    await page.getByTestId('quick-capture-body').fill(`${title}\n빠른 캡처로 만든 본문`)
     await page.getByTestId('quick-capture-url').fill('https://example.com/idea')
     await page.getByTestId('quick-capture-save').click()
 
     await expect(page).toHaveURL(/\/notes\/[0-9a-f-]+/)
-    await expect(page.getByTestId('note-title')).toHaveValue(title)
+    await expect(page.getByTestId('note-title-display')).toHaveText(title)
     await expect(page.getByRole('link', { name: 'example.com' })).toBeVisible()
 
-    await page.getByTestId('note-body').fill('수정된 본문입니다.')
+    const updatedBody = `${title} updated`
+    await page.getByTestId('note-body').fill(updatedBody)
     await page.getByTestId('note-save').click()
-    await expect(page.getByText('저장했습니다.', { exact: true })).toBeVisible()
+    await expect(page.getByText('저장됨', { exact: true })).toBeVisible()
 
-    await page.getByRole('link', { name: '노트 목록' }).click()
-    await page.getByTestId('notes-search').fill(title)
-    await expect(page.getByText(title)).toBeVisible()
+    await page.getByTestId('note-back').click()
+    await page.getByTestId('notes-search').fill(updatedBody)
+    await expect(page.getByRole('heading', { name: updatedBody })).toBeVisible()
 
-    await page.getByText(title).first().click()
-    await expect(page.getByTestId('note-body')).toHaveValue('수정된 본문입니다.')
+    await page.getByRole('heading', { name: updatedBody }).click()
+    await expect(page.getByTestId('note-body')).toHaveValue(updatedBody)
 
     await page.getByTestId('note-delete').click()
     await page.getByTestId('note-delete-confirm').click()
     await expect(page).toHaveURL(/\/notes$/)
-    await expect(page.getByText(title)).not.toBeVisible()
+    await expect(page.getByRole('heading', { name: updatedBody })).not.toBeVisible()
   })
 
   test('즐겨찾기 필터가 동작한다', async ({ page }) => {
     const title = uniqueTitle('즐겨찾기 노트')
     await gotoHydrated(page, '/')
     await page.getByTestId('topbar-quick-capture').click()
-    await page.getByTestId('quick-capture-title').fill(title)
+    await page.getByTestId('quick-capture-body').fill(`${title}\n즐겨찾기`)
     await page.getByTestId('quick-capture-save').click()
     await expect(page).toHaveURL(/\/notes\//)
 
     await page.locator('[aria-label="즐겨찾기"]').click()
-    await page.getByRole('link', { name: '노트 목록' }).click()
+    await page.getByTestId('note-back').click()
     await page.getByTestId('notes-favorite-filter').click()
-    await expect(page.getByText(title)).toBeVisible()
+    await expect(page.getByRole('heading', { name: title })).toBeVisible()
   })
 
   test('링크를 추가하면 연결된 노트와 백링크가 보인다', async ({ page }) => {
@@ -68,7 +68,7 @@ test.describe('노트', () => {
     await page.getByRole('option', { name: targetTitle }).click()
     await page.getByTestId('note-add-link').click()
 
-    await expect(page.getByText('노트를 연결했습니다.', { exact: true })).toBeVisible()
+    await expect(page.getByText('연결됨', { exact: true })).toBeVisible()
     await expect(page.getByText(targetTitle)).toBeVisible()
 
     await page.reload()

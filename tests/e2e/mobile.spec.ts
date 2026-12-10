@@ -15,7 +15,7 @@ test.describe('모바일', () => {
 
     await expect(page.getByTestId('quick-capture-ocr')).toBeVisible()
     const title = uniqueTitle('모바일 노트')
-    await page.getByTestId('quick-capture-title').fill(title)
+    await page.getByTestId('quick-capture-body').fill(`${title}\n모바일 메모`)
     await page.getByTestId('quick-capture-save').click()
     await expect(page).toHaveURL(/\/notes\//)
 

@@ -2,12 +2,13 @@
 import type { Stats } from '~~/shared/types'
 
 const props = defineProps<{ stats: Stats }>()
+const { t } = useI18n()
 
 const items = computed(() => [
-  { label: '전체 노트', value: props.stats.totalNotes, icon: 'i-lucide-sticky-note', color: 'text-primary' },
-  { label: '씨앗', value: props.stats.byStatus.seed, icon: 'i-lucide-sprout', color: 'text-emerald-500' },
-  { label: '숙성 중', value: props.stats.byStatus.incubating, icon: 'i-lucide-flame', color: 'text-amber-500' },
-  { label: '조립실', value: props.stats.assemblies, icon: 'i-lucide-blocks', color: 'text-sky-500' }
+  { label: t('dashboard.stats.total'), value: props.stats.totalNotes, icon: 'i-lucide-sticky-note', color: 'text-primary' },
+  { label: t('dashboard.stats.seed'), value: props.stats.byStatus.seed, icon: 'i-lucide-sprout', color: 'text-emerald-500' },
+  { label: t('dashboard.stats.incubating'), value: props.stats.byStatus.incubating, icon: 'i-lucide-flame', color: 'text-amber-500' },
+  { label: t('dashboard.stats.assemblies'), value: props.stats.assemblies, icon: 'i-lucide-blocks', color: 'text-sky-500' }
 ])
 </script>
 

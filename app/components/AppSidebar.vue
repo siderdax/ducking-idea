@@ -2,17 +2,18 @@
 defineProps<{ mobile?: boolean }>()
 const emit = defineEmits<{ navigate: [] }>()
 
+const { t } = useI18n()
 const route = useRoute()
 const { openCapture } = useQuickCapture()
 const colorMode = useColorMode()
 const { user, clear } = useUserSession()
 
-const items = [
-  { to: '/', label: '대시보드', icon: 'i-lucide-layout-dashboard' },
-  { to: '/notes', label: '노트', icon: 'i-lucide-sticky-note' },
-  { to: '/assemblies', label: '조립실', icon: 'i-lucide-blocks' },
-  { to: '/chat', label: '에이전트', icon: 'i-lucide-sparkles' }
-]
+const items = computed(() => [
+  { to: '/', label: t('nav.dashboard'), icon: 'i-lucide-layout-dashboard' },
+  { to: '/notes', label: t('nav.notes'), icon: 'i-lucide-sticky-note' },
+  { to: '/assemblies', label: t('nav.assemblies'), icon: 'i-lucide-blocks' },
+  { to: '/chat', label: t('nav.agent'), icon: 'i-lucide-sparkles' }
+])
 
 function isActive(to: string) {
   return to === '/' ? route.path === '/' : route.path.startsWith(to)
@@ -37,20 +38,20 @@ async function logout() {
     <NuxtLink to="/" class="flex items-center gap-2.5 px-1" @click="emit('navigate')">
       <img src="/duck.svg" alt="" class="size-9 shrink-0">
       <div class="min-w-0">
-        <p class="truncate text-base font-extrabold leading-tight">Ducking Idea</p>
-        <p class="truncate text-[11px] text-stone-500 dark:text-stone-400">아이디어를 모아 제품으로</p>
+        <p class="truncate text-base font-extrabold leading-tight">{{ t('app.name') }}</p>
+        <p class="truncate text-[11px] text-stone-500 dark:text-stone-400">{{ t('app.tagline') }}</p>
       </div>
     </NuxtLink>
 
     <UButton
       icon="i-lucide-plus"
-      label="새 아이디어"
+      :label="t('common.newIdea')"
       block
       :data-testid="mobile ? 'mobile-quick-capture' : 'sidebar-quick-capture'"
       @click="openCapture(); emit('navigate')"
     />
 
-    <nav class="flex flex-col gap-1" aria-label="주 메뉴">
+    <nav class="flex flex-col gap-1" aria-label="main">
       <NuxtLink
         v-for="item in items"
         :key="item.to"
@@ -66,11 +67,11 @@ async function logout() {
       </NuxtLink>
     </nav>
 
-    <div class="mt-auto space-y-1 border-t border-stone-200 pt-3 dark:border-stone-800">
-      <div v-if="user" class="mb-2 flex items-center gap-2 rounded-lg bg-stone-100 p-2 dark:bg-stone-800" data-testid="sidebar-user">
+    <div class="mt-auto space-y-2 border-t border-stone-200 pt-3 dark:border-stone-800">
+      <div v-if="user" class="flex items-center gap-2 rounded-lg bg-stone-100 p-2 dark:bg-stone-800" data-testid="sidebar-user">
         <UAvatar
           :src="user.avatar || undefined"
-          :alt="user.name || '사용자'"
+          :alt="user.name || 'User'"
           :text="(user.name || 'U').slice(0, 1)"
           size="sm"
         />
@@ -84,30 +85,36 @@ async function logout() {
           variant="ghost"
           size="xs"
           square
-          aria-label="로그아웃"
+          :aria-label="t('common.logout')"
           data-testid="logout"
           @click="logout"
         />
       </div>
-      <UButton
-        icon="i-lucide-download"
-        label="데이터 내보내기"
-        color="neutral"
-        variant="ghost"
-        block
-        @click="exportData"
-      />
-      <UButton
-        :icon="colorMode.value === 'dark' ? 'i-lucide-sun' : 'i-lucide-moon'"
-        :label="colorMode.value === 'dark' ? '라이트 모드' : '다크 모드'"
-        color="neutral"
-        variant="ghost"
-        block
-        @click="toggleTheme"
-      />
-      <p class="px-2 pt-1 text-[11px] text-stone-400 dark:text-stone-500">
-        로컬 SQLite · LangGraph 에이전트
-      </p>
+
+      <div class="flex items-center gap-1">
+        <UTooltip :text="colorMode.value === 'dark' ? t('common.light') : t('common.dark')">
+          <UButton
+            :icon="colorMode.value === 'dark' ? 'i-lucide-sun' : 'i-lucide-moon'"
+            color="neutral"
+            variant="ghost"
+            square
+            :aria-label="colorMode.value === 'dark' ? t('common.light') : t('common.dark')"
+            data-testid="theme-toggle"
+            @click="toggleTheme"
+          />
+        </UTooltip>
+        <LanguageSwitcher />
+        <UButton
+          icon="i-lucide-download"
+          color="neutral"
+          variant="ghost"
+          square
+          :aria-label="t('common.export')"
+          @click="exportData"
+        />
+      </div>
+
+      <p class="px-1 text-[11px] text-stone-400 dark:text-stone-500">SQLite · LangGraph</p>
     </div>
   </div>
 </template>

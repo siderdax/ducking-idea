@@ -1,11 +1,27 @@
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-11',
   devtools: { enabled: false },
-  modules: ['@nuxt/ui', 'nuxt-auth-utils'],
+  modules: ['@nuxt/ui', 'nuxt-auth-utils', '@nuxtjs/i18n'],
   css: ['~/assets/css/main.css'],
   colorMode: {
     preference: 'system',
     fallback: 'light'
+  },
+  i18n: {
+    locales: [
+      { code: 'ko', name: '한국어', file: 'ko.json' },
+      { code: 'en', name: 'English', file: 'en.json' }
+    ],
+    defaultLocale: 'ko',
+    strategy: 'no_prefix',
+    langDir: 'locales',
+    detectBrowserLanguage: {
+      useCookie: true,
+      cookieKey: 'ducking_idea_locale',
+      redirectOn: 'root',
+      alwaysRedirect: false,
+      fallbackLocale: 'ko'
+    }
   },
   runtimeConfig: {
     databasePath: process.env.DATABASE_PATH || './data/idea-note.db',

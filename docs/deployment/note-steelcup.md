@@ -14,9 +14,9 @@
   - `app`: `0.0.0.0:3200 -> 3000` (호스트 3000은 다른 프로젝트가 사용 중)
   - `agent`: 내부 `2024`
   - 앱 `.env`: `NUXT_APP_URL=https://note.steelcup.net`, `APP_PORT=3200`
-- **현재 로그인 제공자**: 미설정 (`/api/auth/providers` → `github:false, google:false`)
-  - 로그인 페이지에 설정 안내가 표시된다.
-  - 아래 OAuth 값을 채우고 앱을 재기동하면 활성화된다.
+- **현재 로그인 제공자**: 설정됨 (`/api/auth/providers` → `github:true, google:true`)
+  - 로그인 페이지에 GitHub/Google 버튼이 표시된다.
+  - 아래 callback URL이 OAuth 앱에 정확히 등록되어 있어야 한다.
 
 ## 1. DNS 확인
 
@@ -87,10 +87,10 @@ NUXT_OAUTH_GITHUB_CLIENT_SECRET=
 NUXT_OAUTH_GOOGLE_CLIENT_ID=
 NUXT_OAUTH_GOOGLE_CLIENT_SECRET=
 
-OPENAI_API_KEY=
-OPENAI_BASE_URL=https://api.openai.com/v1
-OPENAI_MODEL=gpt-4.1-mini
-OCR_MODEL=gpt-4.1-mini
+OPENAI_API_KEY=<Steelcup vLLM 키>
+OPENAI_BASE_URL=http://192.168.50.29:8000/v1
+OPENAI_MODEL=DeepSeek-V4.1-Flash-1017
+OCR_MODEL=DeepSeek-V4.1-Flash-1017
 ```
 
 값을 채운 뒤:
@@ -138,20 +138,24 @@ docker compose up -d
    NUXT_OAUTH_GOOGLE_CLIENT_SECRET=...
    ```
 
-### OpenAI API 키 (채팅 에이전트 + OCR)
+### 모델 API 키 (채팅 에이전트 + OCR)
 
-1. https://platform.openai.com/api-keys → **Create new secret key**
-2. `.env`:
+현재 운영 환경은 Steelcup vLLM의 `DeepSeek-V4.1-Flash-1017`을 사용한다.
+
+1. 키를 발급/확인해 `.env`에 설정:
    ```env
-   OPENAI_API_KEY=sk-...
+   OPENAI_API_KEY=...
+   OPENAI_BASE_URL=http://192.168.50.29:8000/v1
+   OPENAI_MODEL=DeepSeek-V4.1-Flash-1017
+   OCR_MODEL=DeepSeek-V4.1-Flash-1017
    ```
-3. OpenAI 호환 API(OpenRouter, 로컬 게이트웨이 등)를 쓰면:
-   ```env
-   OPENAI_BASE_URL=https://...
-   OPENAI_MODEL=...
-   OCR_MODEL=...   # 이미지 입력을 지원하는 모델
+2. OpenAI 호환 API(OpenRouter, 로컬 게이트웨이 등)를 쓰면 URL/모델명만 바꾼다.
+3. 앱과 에이전트 모두 같은 `OPENAI_API_KEY`를 사용한다. Compose가 앱에는 `NUXT_OPENAI_API_KEY`로 매핑한다.
+4. 실제 모델 도구 호출 검증:
+   ```bash
+   RUN_REAL_AGENT=1 pnpm test:real-agent
    ```
-4. 앱과 에이전트 모두 같은 `OPENAI_API_KEY`를 사용한다. Compose가 앱에는 `NUXT_OPENAI_API_KEY`로 매핑한다.
+   `search_notes`가 실제 모델에서 호출되는지 확인한다.
 
 ### 세션 비밀값
 

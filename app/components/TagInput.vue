@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useI18n()
 const tags = defineModel<string[]>({ default: () => [] })
 const draft = ref('')
 
@@ -19,7 +20,7 @@ function remove(tag: string) {
 </script>
 
 <template>
-  <div>
+  <div class="w-full">
     <div v-if="tags.length" class="mb-2 flex flex-wrap gap-1.5">
       <UBadge
         v-for="tag in tags"
@@ -32,7 +33,7 @@ function remove(tag: string) {
         <button
           type="button"
           class="ml-1.5 inline-flex size-4 items-center justify-center rounded-full text-stone-500 hover:bg-stone-200 hover:text-stone-800 dark:hover:bg-stone-700 dark:hover:text-stone-100"
-          :aria-label="`${tag} 태그 삭제`"
+          :aria-label="`${tag} ${t('common.delete')}`"
           @click="remove(tag)"
         >
           ×
@@ -43,7 +44,8 @@ function remove(tag: string) {
     <UInput
       v-model="draft"
       icon="i-lucide-tag"
-      placeholder="태그 입력 후 Enter (최대 10개)"
+      class="w-full"
+      :placeholder="t('capture.tagPlaceholder')"
       data-testid="tag-input"
       @keydown.enter.prevent="add"
     />

@@ -78,7 +78,7 @@ export interface Assembly extends AssemblySummary {
 }
 
 export interface CreateNoteInput {
-  title: string
+  title?: string
   body?: string
   type?: NoteType
   status?: NoteStatus

@@ -2,6 +2,7 @@
 import type { AssemblySummary } from '~~/shared/types'
 
 defineProps<{ assembly: AssemblySummary }>()
+const { assemblyStatusLabels } = useLabels()
 </script>
 
 <template>
@@ -15,7 +16,7 @@ defineProps<{ assembly: AssemblySummary }>()
           :color="ASSEMBLY_STATUS_COLORS[assembly.status]"
           variant="soft"
           size="sm"
-          :label="ASSEMBLY_STATUS_LABELS[assembly.status]"
+          :label="assemblyStatusLabels[assembly.status]"
         />
         <span class="flex items-center gap-1 text-xs text-stone-500 dark:text-stone-400">
           <UIcon name="i-lucide-sticky-note" class="size-3.5" />
@@ -30,9 +31,7 @@ defineProps<{ assembly: AssemblySummary }>()
         {{ assembly.summary }}
       </p>
 
-      <p class="mt-3 text-xs text-stone-500 dark:text-stone-400">
-        <RelativeTime :value="assembly.updatedAt" />
-      </p>
+      <RelativeTime :value="assembly.updatedAt" class="mt-3 block text-xs text-stone-500 dark:text-stone-400" />
     </UCard>
   </NuxtLink>
 </template>

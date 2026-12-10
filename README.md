@@ -6,8 +6,9 @@
 
 ## 기능
 
-- **빠른 캡처**: 상단/사이드바 버튼, ⌘K 검색, 모달에서 제목·본문·유형·태그·URL을 바로 저장
-- **노트 관리**: 검색, 유형/상태/태그/즐겨찾기 필터, 정렬, 카드/리스트 보기
+- **빠른 캡처**: 상단/사이드바 버튼, ⌘K 검색, 본문 중심 모달(제목·유형 입력 없음)
+- **자동 제목/유형**: 본문 첫 줄에서 제목 자동 생성, 유형은 기본값 + 에이전트가 추론
+- **노트 관리**: 검색, 상태/태그/즐겨찾기 필터, 정렬, 카드/리스트 보기
 - **연결과 발견**: 노트 간 연결, 백링크, 태그 기반 관련 노트, "오늘의 재발견"(무작위 재노출)
 - **아이디어 파이프라인**: 씨앗 → 숙성 중 → 검증 중 → 제작 중 → 보관
 - **조립실**: 여러 노트를 하나의 제품 브리프로 묶고, 문제/대상/핵심 루프/차별점/리스크/다음 단계 작성
@@ -15,6 +16,8 @@
 - **모바일 OCR**: 종이 메모를 촬영해 텍스트 추출 → 사용자가 확인 후 저장
 - **URL/YouTube**: 링크 저장, 도메인 카드/YouTube 임베드 미리보기
 - **소셜 로그인**: GitHub/Google OAuth, 사용자별 노트 분리
+- **한/영 UI**: 리소스 기반 i18n, 브라우저 언어 자동 감지 + 수동 전환
+- **아이콘 컨트롤**: 라이트/다크 토글, 언어 전환
 - **다크 모드**, 반응형 UI, JSON 내보내기
 
 ## 스택
@@ -26,7 +29,9 @@
 | 폰트 | Nanum Gothic (한/영), JetBrains Mono (코드) |
 | DB | SQLite (`node:sqlite`, WAL) |
 | 인증 | `nuxt-auth-utils` + GitHub/Google OAuth |
+| i18n | `@nuxtjs/i18n` (한국어/English, 리소스 파일) |
 | 에이전트 | LangChain 1.x, LangGraph 1.x, Deep Agents, `@langchain/vue` |
+| 모델 | Steelcup vLLM `DeepSeek-V4.1-Flash-1017` |
 | 테스트 | Vitest (단위), Playwright (E2E) |
 | 운영 | Docker Compose (app + agent) |
 
@@ -100,12 +105,12 @@ OAuth를 설정하지 않아도 앱은 실행되며, 로그인 페이지에 설�
 
 ```env
 OPENAI_API_KEY=...
-OPENAI_BASE_URL=https://api.openai.com/v1
-OPENAI_MODEL=gpt-4.1-mini
-OCR_MODEL=gpt-4.1-mini
+OPENAI_BASE_URL=http://192.168.50.29:8000/v1
+OPENAI_MODEL=DeepSeek-V4.1-Flash-1017
+OCR_MODEL=DeepSeek-V4.1-Flash-1017
 ```
 
-OpenAI 호환 API라면 `OPENAI_BASE_URL`만 바꿔 사용할 수 있다. OCR은 이미지 입력을 지원하는 모델이 필요하다.
+현재 운영 환경은 Steelcup vLLM의 `DeepSeek-V4.1-Flash-1017`에 연결되어 있다. OpenAI 호환 API라면 `OPENAI_BASE_URL`과 모델명만 바꿔 사용할 수 있다. OCR은 이미지 입력을 지원하는 모델이 필요하다.
 
 ## 로컬 개발
 
@@ -123,17 +128,19 @@ pnpm agent:dev    # 별도 터미널, http://localhost:2024
 ## 테스트
 
 ```bash
-pnpm test        # Vitest 단위 + 에이전트 통합 테스트 (mock OpenAI)
-pnpm test:e2e    # Playwright E2E (포트 3100, AUTH_TEST_MODE=1, mock vision)
-pnpm build       # 프로덕션 빌드
+pnpm test            # Vitest 단위 + mock 에이전트 통합 테스트
+pnpm test:real-agent # 실제 Steelcup 모델로 idea_agent 도구 호출 검증
+pnpm test:e2e        # Playwright E2E (포트 3100, AUTH_TEST_MODE=1, mock vision)
+pnpm build           # 프로덕션 빌드
 ```
 
 E2E는 별도 SQLite DB(`.data/e2e.db`)와 테스트 전용 로그인(`/api/auth/test`, `AUTH_TEST_MODE=1`)을 사용한다. 프로덕션에서는 테스트 로그인을 켜지 않는다.
 
 현재 검증 상태:
-- Vitest: 27개 통과 (26 unit + 1 agent integration)
+- Vitest: 30개 통과 + 실제 모델 테스트 1개(기본 skip)
   - mock OpenAI 서버로 `idea_agent` 실행 → `search_notes` → `create_assembly` → SQLite 조립/노트 확인
-- Playwright: 10개 통과 (인증, 노트 CRUD/검색/연결, 조립, 모바일, 채팅 오프라인, mock vision OCR)
+  - `RUN_REAL_AGENT=1`로 실제 `DeepSeek-V4.1-Flash-1017` 모델의 `search_notes` 호출 확인 (통과)
+- Playwright: 11개 통과 (인증, 노트 CRUD/검색/연결, 조립, 모바일, 채팅 오프라인, mock vision OCR, 테마/언어 전환)
 - `pnpm build` 통과
 - LangGraph 서버 `/ok` 및 `idea_agent` 그래프 등록 확인
 - Docker Compose app + agent healthy, `/api/health` → `{"ok":true,"agent":true}`
@@ -156,6 +163,7 @@ research_notes/      리서치 원본 노트
 
 - [문서 인덱스](docs/README.md)
 - [Nuxt UI 쇼케이스 디자인 조사](docs/showcase/nuxt-ui-showcase-research.md)
+- [UI 점검 기록](docs/product/ui-audit.md)
 - [타이포그래피](docs/design/typography.md)
 - [아키텍처 개요](docs/architecture/overview.md)
 - [Docker Compose 운영](docs/architecture/docker-compose.md)
@@ -169,6 +177,9 @@ research_notes/      리서치 원본 노트
 - [x] GitHub/Google 소셜 로그인, 사용자별 데이터 분리
 - [x] LangGraph/Deep Agents 에이전트 + `@langchain/vue` 채팅
 - [x] 모바일 OCR 진입점, URL/YouTube 저장
+- [x] 한/영 i18n + 브라우저 언어 자동 감지 + 아이콘 전환
+- [x] 제목/유형 입력 제거, 본문 기반 자동 제목
+- [x] Steelcup vLLM 모델 연동 및 실제 모델 도구 호출 검증
 - [x] Docker Compose (app + agent)
 - [ ] 에이전트 서브에이전트/그래프 하네스 확장
 - [ ] 임베딩 기반 관련 노트 추천, 세맨틱 검색

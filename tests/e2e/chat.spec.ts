@@ -12,6 +12,6 @@ test.describe('에이전트 채팅', () => {
     await expect(page.getByText('아이디어 에이전트')).toBeVisible()
     await expect(page.getByTestId('chat-offline')).toBeVisible()
     await expect(page.getByTestId('chat-prompt')).toBeVisible()
-    await expect(page.getByText('최근 노트를 요약하고 서로 연결할 만한 아이디어를 찾아줘.')).toBeVisible()
+    await expect(page.getByText('최근 노트 요약·연결')).toBeVisible()
   })
 })

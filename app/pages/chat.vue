@@ -1,14 +1,14 @@
 <script setup lang="ts">
 definePageMeta({ ssr: false })
+
+const { t } = useI18n()
 </script>
 
 <template>
   <div class="flex h-[calc(100svh-10rem)] min-h-[32rem] flex-col">
     <div class="mb-3">
-      <h1 class="text-2xl font-extrabold">아이디어 에이전트</h1>
-      <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">
-        노트를 검색하고 조합해 제품 계획을 함께 만듭니다. LangGraph + Deep Agents 기반입니다.
-      </p>
+      <h1 class="text-2xl font-extrabold">{{ t('chat.title') }}</h1>
+      <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">{{ t('chat.subtitle') }}</p>
     </div>
     <div class="min-h-0 flex-1">
       <ClientOnly>

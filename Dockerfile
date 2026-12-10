@@ -8,6 +8,7 @@ WORKDIR /app
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml nuxt.config.ts ./
 COPY app/app.config.ts ./app/app.config.ts
+COPY i18n/locales ./i18n/locales
 RUN pnpm install --frozen-lockfile
 
 FROM deps AS build

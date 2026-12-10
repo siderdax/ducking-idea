@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { Assembly, AssemblyStatus, Note } from '~~/shared/types'
 
+const { t, locale } = useI18n()
+const { assemblyStatusOptions } = useLabels()
 const route = useRoute()
 const toast = useToast()
 const id = computed(() => String(route.params.id))
@@ -64,6 +66,24 @@ const agentPrompt = computed(() => {
     .map(note => `- ${note.title} (${note.id})`)
     .join('\n')
 
+  if (locale.value === 'en') {
+    return [
+      'Review this assembly and refine the product plan.',
+      '',
+      `Assembly: ${assembly.value.title}`,
+      `Summary: ${assembly.value.summary}`,
+      '',
+      'Current brief:',
+      assembly.value.brief || '(empty)',
+      '',
+      'Included notes:',
+      notes || '(none)',
+      '',
+      'First search the notes for evidence, then structure: problem → user → core loop → edge → risks → next steps.',
+      'Use create_assembly or update_note tools to save if needed.'
+    ].join('\n')
+  }
+
   return [
     '다음 조립을 검토하고 제품 계획을 더 구체화해줘.',
     '',
@@ -71,7 +91,7 @@ const agentPrompt = computed(() => {
     `요약: ${assembly.value.summary}`,
     '',
     '현재 브리프:',
-    assembly.value.brief || '(아직 비어 있음)',
+    assembly.value.brief || '(비어 있음)',
     '',
     '포함된 노트:',
     notes || '(없음)',
@@ -83,7 +103,7 @@ const agentPrompt = computed(() => {
 
 async function save() {
   if (!form.title.trim()) {
-    toast.add({ title: '조립 이름을 입력하세요.', color: 'error' })
+    toast.add({ title: t('assemblies.nameRequired'), color: 'error' })
     return
   }
 
@@ -94,9 +114,9 @@ async function save() {
       body: form
     })
     await refresh()
-    toast.add({ title: '조립을 저장했습니다.', color: 'success', icon: 'i-lucide-check' })
+    toast.add({ title: t('toast.saved'), color: 'success', icon: 'i-lucide-check' })
   } catch (err) {
-    toast.add({ title: '저장하지 못했습니다.', description: errorMessage(err), color: 'error' })
+    toast.add({ title: t('toast.saveFailed'), description: errorMessage(err), color: 'error' })
   } finally {
     saving.value = false
   }
@@ -112,7 +132,7 @@ async function addNote() {
     noteTarget.value = ''
     await refresh()
   } catch (err) {
-    toast.add({ title: '노트를 추가하지 못했습니다.', description: errorMessage(err), color: 'error' })
+    toast.add({ title: t('toast.addFailed'), description: errorMessage(err), color: 'error' })
   }
 }
 
@@ -121,16 +141,16 @@ async function removeNote(noteId: string) {
     await $fetch(`/api/assemblies/${id.value}/notes/${noteId}`, { method: 'DELETE' })
     await refresh()
   } catch (err) {
-    toast.add({ title: '노트를 제거하지 못했습니다.', description: errorMessage(err), color: 'error' })
+    toast.add({ title: t('toast.removeFailed'), description: errorMessage(err), color: 'error' })
   }
 }
 
 function applyTemplate() {
   if (form.brief.trim()) {
-    toast.add({ title: '이미 브리프가 있습니다.', description: '비어 있을 때만 템플릿을 넣을 수 있습니다.', color: 'warning' })
+    toast.add({ title: t('assembly.templateExists'), color: 'warning' })
     return
   }
-  form.brief = BRIEF_TEMPLATE
+  form.brief = t('brief.template')
 }
 
 function askAgent() {
@@ -140,10 +160,10 @@ function askAgent() {
 async function remove() {
   try {
     await $fetch(`/api/assemblies/${id.value}`, { method: 'DELETE' })
-    toast.add({ title: '조립을 삭제했습니다.', color: 'success' })
+    toast.add({ title: t('toast.deleted'), color: 'success' })
     await navigateTo('/assemblies')
   } catch (err) {
-    toast.add({ title: '삭제하지 못했습니다.', description: errorMessage(err), color: 'error' })
+    toast.add({ title: t('toast.deleteFailed'), description: errorMessage(err), color: 'error' })
   }
 }
 </script>
@@ -151,11 +171,11 @@ async function remove() {
 <template>
   <div class="space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <UButton to="/assemblies" icon="i-lucide-arrow-left" label="조립실" color="neutral" variant="ghost" />
+      <UButton to="/assemblies" icon="i-lucide-arrow-left" :label="t('assembly.back')" color="neutral" variant="ghost" data-testid="assembly-back" />
       <div v-if="assembly" class="flex flex-wrap items-center gap-2">
-        <UButton icon="i-lucide-sparkles" label="에이전트에게 검토 요청" color="neutral" variant="subtle" data-testid="assembly-agent" @click="askAgent" />
-        <UButton icon="i-lucide-trash-2" color="error" variant="ghost" square aria-label="삭제" @click="deleteOpen = true" />
-        <UButton icon="i-lucide-check" label="저장" :loading="saving" :disabled="!dirty" data-testid="assembly-save" @click="save" />
+        <UButton icon="i-lucide-sparkles" :label="t('assembly.agent')" color="neutral" variant="subtle" data-testid="assembly-agent" @click="askAgent" />
+        <UButton icon="i-lucide-trash-2" color="error" variant="ghost" square :aria-label="t('common.delete')" @click="deleteOpen = true" />
+        <UButton icon="i-lucide-check" :label="t('common.save')" :loading="saving" :disabled="!dirty" data-testid="assembly-save" @click="save" />
       </div>
     </div>
 
@@ -164,44 +184,38 @@ async function remove() {
       color="error"
       variant="subtle"
       icon="i-lucide-circle-alert"
-      title="조립을 불러오지 못했습니다."
+      :title="t('assembly.error')"
       :description="errorMessage(error)"
     />
 
     <div v-else-if="assembly" class="grid gap-5 lg:grid-cols-3">
       <div class="space-y-4 lg:col-span-2">
         <UCard>
-          <UInput
-            v-model="form.title"
-            size="lg"
-            class="text-lg font-bold"
-            placeholder="조립 이름"
-            data-testid="assembly-title"
-          />
+          <UInput v-model="form.title" size="lg" class="w-full text-lg font-bold" :placeholder="t('assemblies.name')" data-testid="assembly-title" />
 
           <div class="mt-3 grid gap-3 sm:grid-cols-2">
-            <USelect v-model="form.status" :items="ASSEMBLY_STATUS_OPTIONS" />
+            <USelect v-model="form.status" :items="assemblyStatusOptions" />
             <div class="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
-              <span>{{ formatDate(assembly.createdAt) }} 생성</span>
+              <span>{{ t('assembly.createdAt', { date: formatDate(assembly.createdAt, locale) }) }}</span>
               <span>·</span>
-              <span>노트 {{ assembly.notes.length }}개</span>
+              <span>{{ t('assembly.noteCount', { count: assembly.notes.length }) }}</span>
             </div>
           </div>
 
-          <UFormField label="요약" class="mt-4">
-            <UTextarea v-model="form.summary" :rows="3" placeholder="이 조립이 만들려는 제품을 한두 문장으로." data-testid="assembly-summary" />
+          <UFormField :label="t('assemblies.summary')" class="mt-4">
+            <UTextarea v-model="form.summary" :rows="3" class="w-full" :placeholder="t('assemblies.summaryPlaceholder')" data-testid="assembly-summary" />
           </UFormField>
         </UCard>
 
         <UCard>
           <template #header>
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-sm font-extrabold">제품 브리프</h2>
+              <h2 class="text-sm font-extrabold">{{ t('assembly.brief') }}</h2>
               <div class="flex items-center gap-1">
-                <UButton icon="i-lucide-layout-template" label="템플릿" color="neutral" variant="ghost" size="xs" @click="applyTemplate" />
+                <UButton icon="i-lucide-layout-template" :label="t('assembly.template')" color="neutral" variant="ghost" size="xs" @click="applyTemplate" />
                 <UButton
                   :icon="preview ? 'i-lucide-pencil' : 'i-lucide-eye'"
-                  :label="preview ? '편집' : '미리보기'"
+                  :label="preview ? t('common.edit') : t('common.preview')"
                   color="neutral"
                   variant="ghost"
                   size="xs"
@@ -215,8 +229,8 @@ async function remove() {
             v-if="!preview"
             v-model="form.brief"
             :rows="20"
-            class="font-mono text-sm"
-            placeholder="문제, 대상 사용자, 핵심 루프, 차별점, 리스크, 다음 단계를 적어보세요."
+            class="w-full font-mono text-sm"
+            :placeholder="t('assembly.briefPlaceholder')"
             data-testid="assembly-brief"
           />
           <div v-else class="min-h-80 rounded-lg border border-stone-200 p-4 dark:border-stone-700">
@@ -229,7 +243,7 @@ async function remove() {
         <UCard>
           <template #header>
             <div class="flex items-center justify-between">
-              <h2 class="text-sm font-extrabold">포함된 노트</h2>
+              <h2 class="text-sm font-extrabold">{{ t('assembly.includedNotes') }}</h2>
               <span class="text-xs text-stone-500">{{ assembly.notes.length }}</span>
             </div>
           </template>
@@ -243,10 +257,10 @@ async function remove() {
               <NuxtLink :to="`/notes/${note.id}`" class="min-w-0 flex-1 truncate text-sm font-medium hover:text-primary">
                 {{ note.title }}
               </NuxtLink>
-              <UButton icon="i-lucide-x" color="neutral" variant="ghost" size="xs" square aria-label="조립에서 제거" @click="removeNote(note.id)" />
+              <UButton icon="i-lucide-x" color="neutral" variant="ghost" size="xs" square :aria-label="t('assembly.remove')" @click="removeNote(note.id)" />
             </div>
           </div>
-          <p v-else class="text-sm text-stone-500 dark:text-stone-400">아직 포함된 노트가 없습니다.</p>
+          <p v-else class="text-sm text-stone-500 dark:text-stone-400">{{ t('assembly.noNotes') }}</p>
 
           <div class="mt-3 flex gap-2">
             <USelectMenu
@@ -254,35 +268,31 @@ async function remove() {
               :items="candidates"
               value-key="value"
               searchable
-              placeholder="노트 선택"
+              :placeholder="t('assembly.selectNote')"
               class="min-w-0 flex-1"
               data-testid="assembly-note-select"
             />
-            <UButton icon="i-lucide-plus" :disabled="!noteTarget" square aria-label="노트 추가" data-testid="assembly-add-note" @click="addNote" />
+            <UButton icon="i-lucide-plus" :disabled="!noteTarget" square :aria-label="t('assembly.add')" data-testid="assembly-add-note" @click="addNote" />
           </div>
         </UCard>
 
         <UCard>
           <template #header>
-            <h2 class="text-sm font-extrabold">에이전트 팁</h2>
+            <h2 class="text-sm font-extrabold">{{ t('assembly.tipTitle') }}</h2>
           </template>
-          <p class="text-sm leading-6 text-stone-600 dark:text-stone-400">
-            브리프가 비어 있어도 괜찮습니다. 에이전트가 노트를 검색해 문제·대상·핵심 루프·리스크를 초안으로 잡아줍니다.
-          </p>
-          <UButton class="mt-3" icon="i-lucide-sparkles" label="조립 검토 요청" block color="neutral" variant="subtle" @click="askAgent" />
+          <p class="text-sm leading-6 text-stone-600 dark:text-stone-400">{{ t('assembly.tip') }}</p>
+          <UButton class="mt-3" icon="i-lucide-sparkles" :label="t('assembly.askAgent')" block color="neutral" variant="subtle" @click="askAgent" />
         </UCard>
       </aside>
     </div>
 
-    <UModal v-model:open="deleteOpen" title="조립 삭제" description="브리프와 노트 연결이 함께 삭제됩니다.">
+    <UModal v-model:open="deleteOpen" :title="t('assembly.deleteTitle')" :description="t('assembly.deleteDescription')">
       <template #content>
         <UCard>
-          <p class="text-sm text-stone-600 dark:text-stone-300">
-            정말 삭제할까요? 노트 자체는 삭제되지 않습니다.
-          </p>
+          <p class="text-sm text-stone-600 dark:text-stone-300">{{ t('assembly.deleteConfirm') }}</p>
           <div class="mt-4 flex justify-end gap-2">
-            <UButton color="neutral" variant="ghost" @click="deleteOpen = false">취소</UButton>
-            <UButton color="error" icon="i-lucide-trash-2" @click="remove">삭제</UButton>
+            <UButton color="neutral" variant="ghost" :label="t('common.cancel')" @click="deleteOpen = false" />
+            <UButton color="error" icon="i-lucide-trash-2" :label="t('common.delete')" @click="remove" />
           </div>
         </UCard>
       </template>

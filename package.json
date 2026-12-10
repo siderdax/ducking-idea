@@ -17,6 +17,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:integration": "vitest run tests/integration",
+    "test:real-agent": "RUN_REAL_AGENT=1 vitest run tests/integration/real-agent.test.ts",
     "test:e2e": "playwright test",
     "test:all": "pnpm test && pnpm test:e2e",
     "typecheck": "nuxt typecheck"
@@ -33,6 +34,7 @@
     "@langchain/openai": "^1.8.7",
     "@langchain/vue": "^1.2.16",
     "@nuxt/ui": "^4.13.2",
+    "@nuxtjs/i18n": "10.8.0",
     "deepagents": "^1.17.3",
     "dompurify": "^3.5.1",
     "langchain": "^1.6.11",
