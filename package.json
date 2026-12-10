@@ -16,6 +16,7 @@
     "agent:dev:host": "langgraphjs dev --host 0.0.0.0 --no-browser --no-reload",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:integration": "vitest run tests/integration",
     "test:e2e": "playwright test",
     "test:all": "pnpm test && pnpm test:e2e",
     "typecheck": "nuxt typecheck"

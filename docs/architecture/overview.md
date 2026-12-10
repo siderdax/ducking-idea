@@ -96,8 +96,9 @@ Nuxt 앱 :3000
 ## 테스트
 
 - 단위: Vitest — repository(사용자 스코프 포함), 포맷/URL/채팅 매핑 유틸.
-- E2E: Playwright — 인증/로그아웃/사용자 분리, 노트 CRUD/검색/즐겨찾기/연결, 조립 생성/노트 추가/브리프/에이전트 이동, 모바일 메뉴/OCR 진입점, 채팅 오프라인 상태.
-- E2E는 `AUTH_TEST_MODE=1`과 별도 SQLite DB(`.data/e2e.db`)를 사용한다.
+- 통합: mock OpenAI 호환 서버를 띄우고 `idea_agent`를 직접 실행한다. `configurable.userId`를 전달해 `search_notes` → `create_assembly` 도구가 실제로 호출되는지, SQLite에 조립과 2개 노트가 저장되는지 검증한다.
+- E2E: Playwright — 인증/로그아웃/사용자 분리, 노트 CRUD/검색/즐겨찾기/연결, 조립 생성/노트 추가/브리프/에이전트 이동, 모바일 메뉴/OCR 진입점, 채팅 오프라인 상태, mock vision 응답을 사용한 `/api/ocr` 성공 호출.
+- E2E는 `AUTH_TEST_MODE=1`, 별도 SQLite DB(`.data/e2e.db`), mock OpenAI 서버(`:4010`)를 사용한다.
 
 ## 보안/한계
 

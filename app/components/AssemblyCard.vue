@@ -31,7 +31,7 @@ defineProps<{ assembly: AssemblySummary }>()
       </p>
 
       <p class="mt-3 text-xs text-stone-500 dark:text-stone-400">
-        {{ formatRelative(assembly.updatedAt) }}
+        <RelativeTime :value="assembly.updatedAt" />
       </p>
     </UCard>
   </NuxtLink>

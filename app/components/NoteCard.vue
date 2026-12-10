@@ -54,7 +54,7 @@ const domain = computed(() => domainOf(props.note.url))
       </div>
 
       <div class="mt-3 flex items-center justify-between text-xs text-stone-500 dark:text-stone-400">
-        <span>{{ formatRelative(note.updatedAt) }}</span>
+        <RelativeTime :value="note.updatedAt" />
         <span class="flex items-center gap-1">
           <UIcon name="i-lucide-link-2" class="size-3.5" />
           {{ note.linkCount + note.backlinkCount }}

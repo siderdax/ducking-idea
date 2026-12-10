@@ -34,12 +34,4 @@ test.describe('인증', () => {
     await gotoHydrated(page, '/notes')
     await expect(page.getByText(title)).not.toBeVisible()
   })
-
-  test('OCR은 모델 키가 없으면 503을 반환한다', async ({ page }) => {
-    await loginAs(page)
-    const response = await page.request.post('/api/ocr', {
-      data: { image: `data:image/jpeg;base64,${'A'.repeat(100)}` }
-    })
-    expect(response.status()).toBe(503)
-  })
 })

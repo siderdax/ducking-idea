@@ -112,18 +112,20 @@ pnpm agent:dev    # 별도 터미널, http://localhost:2024
 ## 테스트
 
 ```bash
-pnpm test        # Vitest 단위 테스트
-pnpm test:e2e    # Playwright E2E (포트 3100, AUTH_TEST_MODE=1)
+pnpm test        # Vitest 단위 + 에이전트 통합 테스트 (mock OpenAI)
+pnpm test:e2e    # Playwright E2E (포트 3100, AUTH_TEST_MODE=1, mock vision)
 pnpm build       # 프로덕션 빌드
 ```
 
 E2E는 별도 SQLite DB(`.data/e2e.db`)와 테스트 전용 로그인(`/api/auth/test`, `AUTH_TEST_MODE=1`)을 사용한다. 프로덕션에서는 테스트 로그인을 켜지 않는다.
 
 현재 검증 상태:
-- Vitest: 26개 통과 (repository 사용자 스코프 포함)
-- Playwright: 10개 통과 (인증, 노트 CRUD/검색/연결, 조립, 모바일, 채팅 오프라인)
+- Vitest: 27개 통과 (26 unit + 1 agent integration)
+  - mock OpenAI 서버로 `idea_agent` 실행 → `search_notes` → `create_assembly` → SQLite 조립/노트 확인
+- Playwright: 10개 통과 (인증, 노트 CRUD/검색/연결, 조립, 모바일, 채팅 오프라인, mock vision OCR)
 - `pnpm build` 통과
 - LangGraph 서버 `/ok` 및 `idea_agent` 그래프 등록 확인
+- Docker Compose app + agent healthy, `/api/health` → `{"ok":true,"agent":true}`
 
 ## 프로젝트 구조
 
