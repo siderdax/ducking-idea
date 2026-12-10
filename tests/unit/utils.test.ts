@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest'
+import { domainOf, formatRelative, normalizeUrl, truncate, youtubeId } from '../../app/utils/format'
+import { contentToText, toChatMessages } from '../../app/utils/chat'
+
+describe('format utils', () => {
+  const now = new Date('2026-12-11T12:00:00.000Z')
+
+  it('formats relative time in Korean', () => {
+    expect(formatRelative('2026-12-11T11:59:40.000Z', now)).toBe('방금 전')
+    expect(formatRelative('2026-12-11T11:55:00.000Z', now)).toBe('5분 전')
+    expect(formatRelative('2026-12-11T09:00:00.000Z', now)).toBe('3시간 전')
+    expect(formatRelative('2026-12-10T12:00:00.000Z', now)).toBe('어제')
+  })
+
+  it('normalizes and parses urls', () => {
+    expect(normalizeUrl('example.com')).toBe('https://example.com')
+    expect(normalizeUrl('https://example.com')).toBe('https://example.com')
+    expect(domainOf('https://www.youtube.com/watch?v=abc123')).toBe('youtube.com')
+  })
+
+  it('extracts youtube ids', () => {
+    expect(youtubeId('https://www.youtube.com/watch?v=dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ')
+    expect(youtubeId('https://youtu.be/dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ')
+    expect(youtubeId('https://example.com')).toBeNull()
+  })
+
+  it('truncates long text', () => {
+    expect(truncate('a'.repeat(200), 10)).toBe('aaaaaaaaaa…')
+    expect(truncate('  hello   world  ')).toBe('hello world')
+  })
+})
+
+describe('chat utils', () => {
+  it('converts string and block content to text', () => {
+    expect(contentToText('hello')).toBe('hello')
+    expect(contentToText([{ type: 'text', text: 'hello ' }, { type: 'text', text: 'world' }])).toBe('hello world')
+    expect(contentToText(null)).toBe('')
+  })
+
+  it('maps langchain messages to Nuxt UI chat messages', () => {
+    const messages = toChatMessages([
+      { id: '1', type: 'human', content: '안녕' },
+      { id: '2', type: 'ai', content: [{ type: 'text', text: '반가워요' }] },
+      { id: '3', type: 'system', content: '무시' },
+      { id: '4', type: 'ai', content: '   ' }
+    ])
+
+    expect(messages).toEqual([
+      { id: '1', role: 'user', parts: [{ type: 'text', text: '안녕' }] },
+      { id: '2', role: 'assistant', parts: [{ type: 'text', text: '반가워요' }] }
+    ])
+  })
+})

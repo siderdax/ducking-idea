@@ -1,0 +1,54 @@
+{
+  "name": "ducking-idea",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.24.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "agent:dev": "langgraphjs dev --no-browser",
+    "agent:dev:host": "langgraphjs dev --host 0.0.0.0 --no-browser --no-reload",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:all": "pnpm test && pnpm test:e2e",
+    "typecheck": "nuxt typecheck"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/nanum-gothic": "^5.3.1",
+    "@iconify-json/lucide": "^1.2.165",
+    "@iconify-json/simple-icons": "^1.2.106",
+    "@langchain/core": "^1.5.4",
+    "@langchain/langgraph": "^1.7.8",
+    "@langchain/langgraph-checkpoint": "^1.2.3",
+    "@langchain/langgraph-sdk": "^1.17.1",
+    "@langchain/openai": "^1.8.7",
+    "@langchain/vue": "^1.2.16",
+    "@nuxt/ui": "^4.13.2",
+    "deepagents": "^1.17.3",
+    "dompurify": "^3.5.1",
+    "langchain": "^1.6.11",
+    "marked": "^18.4.1",
+    "nuxt": "^4.7.1",
+    "nuxt-auth-utils": "0.6.4",
+    "vue": "^3.5.0",
+    "vue-router": "^4.5.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@langchain/langgraph-cli": "^1.10.0",
+    "@playwright/test": "^1.65.2",
+    "@vue/test-utils": "^2.6.0",
+    "happy-dom": "^21.0.4",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.1"
+  }
+}

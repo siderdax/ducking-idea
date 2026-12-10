@@ -1,0 +1,44 @@
+export default defineNuxtConfig({
+  compatibilityDate: '2026-12-11',
+  devtools: { enabled: false },
+  modules: ['@nuxt/ui', 'nuxt-auth-utils'],
+  css: ['~/assets/css/main.css'],
+  colorMode: {
+    preference: 'system',
+    fallback: 'light'
+  },
+  runtimeConfig: {
+    databasePath: process.env.DATABASE_PATH || './data/idea-note.db',
+    agentUrl: process.env.AGENT_URL || 'http://localhost:2024',
+    openaiApiKey: process.env.OPENAI_API_KEY || '',
+    openaiBaseUrl: process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1',
+    ocrModel: process.env.OCR_MODEL || 'gpt-4.1-mini',
+    authTestMode: process.env.AUTH_TEST_MODE === '1',
+    oauth: {
+      github: {
+        clientId: '',
+        clientSecret: ''
+      },
+      google: {
+        clientId: '',
+        clientSecret: ''
+      }
+    },
+    public: {
+      appName: 'Ducking Idea'
+    }
+  },
+  app: {
+    head: {
+      title: 'Ducking Idea',
+      meta: [
+        {
+          name: 'description',
+          content: '떠오른 아이디어를 빠르게 저장하고, 에이전트와 함께 제품으로 조립하는 개인용 아이디어 노트.'
+        },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' }
+      ],
+      link: [{ rel: 'icon', type: 'image/svg+xml', href: '/duck.svg' }]
+    }
+  }
+})

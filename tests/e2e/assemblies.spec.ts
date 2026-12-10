@@ -1,0 +1,35 @@
+import { expect, test } from '@playwright/test'
+import { createNoteViaApi, gotoHydrated, loginAs, uniqueTitle } from './helpers'
+
+test.describe('조립실', () => {
+  test.beforeEach(async ({ page }) => {
+    await loginAs(page)
+  })
+
+  test('조립을 만들고 노트를 추가하고 브리프를 저장한다', async ({ page }) => {
+    const noteTitle = uniqueTitle('조립 노트')
+    const note = await createNoteViaApi(page, { title: noteTitle, body: '조립에 들어갈 아이디어' })
+    const assemblyTitle = uniqueTitle('E2E 조립')
+
+    await gotoHydrated(page, '/assemblies')
+    await page.getByTestId('assembly-new').click()
+    await page.getByTestId('assembly-title-input').fill(assemblyTitle)
+    await page.getByTestId('assembly-create').click()
+
+    await expect(page).toHaveURL(/\/assemblies\/[0-9a-f-]+/)
+    await expect(page.getByTestId('assembly-title')).toHaveValue(assemblyTitle)
+
+    await page.getByTestId('assembly-note-select').click()
+    await page.getByRole('option', { name: noteTitle }).click()
+    await page.getByTestId('assembly-add-note').click()
+    await expect(page.getByRole('link', { name: noteTitle })).toBeVisible()
+
+    await page.getByTestId('assembly-brief').fill('## 문제\n테스트 브리프')
+    await page.getByTestId('assembly-save').click()
+    await expect(page.getByText('조립을 저장했습니다.', { exact: true })).toBeVisible()
+
+    await page.getByTestId('assembly-agent').click()
+    await expect(page).toHaveURL(/\/chat\?prompt=/)
+    await expect(page.getByTestId('chat-prompt')).toHaveValue(/E2E 조립/)
+  })
+})
