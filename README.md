@@ -65,6 +65,17 @@ APP_PORT=3200 docker compose up --build
 - 앱: http://localhost:3000 (또는 `APP_PORT`로 지정한 포트)
 - 에이전트 상태: `GET /api/health` → `{ "ok": true, "agent": true }`
 
+### 운영 배포 (note.steelcup.net)
+
+현재 이 서버에서는 다음 구성으로 운영 중이다.
+
+- DNS: `note.steelcup.net` → `14.36.90.163`
+- TLS: Let's Encrypt (`/etc/letsencrypt/live/note.steelcup.net`)
+- Nginx(Docker): `https://note.steelcup.net` → `http://192.168.50.165:3200`
+- 앱: `APP_PORT=3200`, `NUXT_APP_URL=https://note.steelcup.net`
+
+자세한 설정과 OAuth 키를 얻는 방법: [docs/deployment/note-steelcup.md](docs/deployment/note-steelcup.md)
+
 ### OAuth 설정
 
 GitHub OAuth App:

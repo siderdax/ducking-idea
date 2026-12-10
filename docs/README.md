@@ -17,6 +17,7 @@
 
 - [시스템 개요](./architecture/overview.md) — 인증, 데이터 모델, API, 에이전트, OCR
 - [Docker Compose 운영](./architecture/docker-compose.md) — 서비스, 환경 변수, OAuth, 백업
+- [note.steelcup.net 배포](./deployment/note-steelcup.md) — nginx, Let's Encrypt, OAuth 설정값 얻는 곳
 
 ## Nuxt UI 참고 문서
 

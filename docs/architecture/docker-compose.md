@@ -105,6 +105,14 @@ docker compose start agent app
 
 또는 앱의 `/api/export`로 사용자별 JSON을 내려받을 수 있다.
 
+## 리버스 프록시 (note.steelcup.net)
+
+- nginx는 별도 Docker 프로젝트(`/home/kyi/Projects/nginx`)에서 실행된다.
+- `conf/conf.d/note.steelcup.net.conf`가 `https://note.steelcup.net`을 `http://192.168.50.165:3200`으로 프록시한다.
+- Let's Encrypt 인증서는 `/etc/letsencrypt/live/note.steelcup.net`에 있고, webroot 갱신 후 `docker exec nginx nginx -s reload` hook을 사용한다.
+- `/api/agent/`는 SSE를 위해 `proxy_buffering off`, `proxy_read_timeout 3600s`로 설정한다.
+- 상세: [note.steelcup.net 배포 가이드](../deployment/note-steelcup.md)
+
 ## 운영 주의
 
 - `agent` 포트를 호스트에 공개하지 않는다.
