@@ -24,6 +24,9 @@ export default defineNuxtConfig({
     }
   },
   runtimeConfig: {
+    session: {
+      maxAge: 60 * 60 * 24 * 30 // 30 days
+    },
     databasePath: process.env.DATABASE_PATH || './data/idea-note.db',
     agentUrl: process.env.AGENT_URL || 'http://localhost:2024',
     openaiApiKey: process.env.OPENAI_API_KEY || '',
