@@ -13,7 +13,7 @@ type RawChatMessage = {
 const { t } = useI18n()
 const toast = useToast()
 const { user } = useUserSession()
-const { pendingPrompt, promptSeq, resetChat } = useChatPanel()
+const { open, pendingPrompt, promptSeq, resetChat } = useChatPanel()
 
 const savedThread = import.meta.client ? localStorage.getItem('ducking-idea-thread') : null
 const threadId = ref<string | null>(savedThread)
@@ -60,6 +60,41 @@ const errorDescription = computed(() => errorText.value || errorMessage(stream.e
 const status = computed<'ready' | 'submitted' | 'streaming' | 'error'>(() => {
   if (hasError.value) return 'error'
   return stream.isLoading.value ? 'streaming' : 'ready'
+})
+
+const messagesRef = ref<{
+  scrollToBottom: (smooth?: boolean) => void
+  isAtBottom?: boolean | { value: boolean }
+} | null>(null)
+
+function isAtBottom() {
+  const value = messagesRef.value?.isAtBottom
+  if (typeof value === 'boolean') return value
+  return value?.value ?? true
+}
+
+function scrollToLatest(force = false) {
+  const element = messagesRef.value
+  if (!element) return
+  if (force || isAtBottom()) element.scrollToBottom(false)
+}
+
+watch(open, async (value) => {
+  if (!value) return
+  await nextTick()
+  requestAnimationFrame(() => scrollToLatest(true))
+})
+
+watch(() => stream.isThreadLoading.value, async (loading) => {
+  if (loading) return
+  await nextTick()
+  requestAnimationFrame(() => scrollToLatest(true))
+})
+
+watch(() => chatMessages.value.length, async (length, previous) => {
+  if (length <= previous) return
+  await nextTick()
+  requestAnimationFrame(() => scrollToLatest(false))
 })
 
 const userProps = { side: 'right' as const, variant: 'soft' as const }
@@ -188,6 +223,7 @@ watch(promptSeq, () => {
     <div class="min-h-0 flex-1 overflow-y-auto">
       <UChatMessages
         v-if="chatMessages.length"
+        ref="messagesRef"
         :messages="chatMessages"
         :status="status"
         :user="userProps"
