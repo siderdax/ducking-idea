@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="public/brand/readme-banner.png" alt="Ducking Idea — 떠오른 생각, 지금 적어두세요." width="100%">
+</p>
+
 # Ducking Idea
 
 떠오른 작은 아이디어를 빠르게 저장하고, 나중에 에이전트와 함께 조합해 게임·앱 제품 계획으로 키우는 개인용 아이디어 관리 앱.
@@ -193,3 +197,9 @@ research_notes/      리서치 원본 노트
 - SQLite는 단일 노드용이다. 팀/다중 인스턴스 확장 시 Postgres로 이전한다.
 - OCR은 비전 모델과 API 키가 필요하다. 키가 없으면 503을 반환하고 UI에 안내한다.
 - OAuth 제공자별 callback URL을 정확히 등록해야 한다.
+
+## 라이선스
+
+MIT License. Copyright (c) 2026 Ducking Idea contributors.
+
+포함된 폰트·아이콘·의존성 고지는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에 정리되어 있다.
