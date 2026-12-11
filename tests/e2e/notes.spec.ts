@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { gotoHydrated, loginAs, uniqueTitle, waitForHydration } from './helpers'
+import { createNoteViaApi, gotoHydrated, loginAs, uniqueTitle, waitForHydration } from './helpers'
 
 test.describe('노트', () => {
   test.beforeEach(async ({ page }) => {
@@ -50,6 +50,22 @@ test.describe('노트', () => {
     await page.getByTestId('note-back').click()
     await page.getByTestId('notes-favorite-filter').click()
     await expect(page.getByRole('heading', { name: title })).toBeVisible()
+  })
+
+  test('상세 페이지에서 새 아이디어를 추가하면 새 상세로 이동한다', async ({ page }) => {
+    const first = await createNoteViaApi(page, { body: '첫 번째 노트\n첫 본문' })
+    await gotoHydrated(page, `/notes/${first.id}`)
+
+    const secondTitle = uniqueTitle('두 번째 노트')
+    const secondBody = `${secondTitle}\n두 번째 본문`
+
+    await page.getByTestId('topbar-quick-capture').click()
+    await page.getByTestId('quick-capture-body').fill(secondBody)
+    await page.getByTestId('quick-capture-save').click()
+
+    await expect(page).toHaveURL(/\/notes\/[0-9a-f-]+/)
+    await expect(page.getByTestId('note-title-display')).toHaveText(secondTitle)
+    await expect(page.getByTestId('note-body')).toHaveValue(secondBody)
   })
 
   test('링크를 추가하면 연결된 노트와 백링크가 보인다', async ({ page }) => {

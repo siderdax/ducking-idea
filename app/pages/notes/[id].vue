@@ -8,9 +8,12 @@ const toast = useToast()
 const id = computed(() => String(route.params.id))
 
 const { data: note, refresh, error } = await useFetch<NoteDetail>(
-  () => `/api/notes/${id.value}`,
-  { key: 'note-detail' }
+  () => `/api/notes/${id.value}`
 )
+
+watch(id, () => {
+  refresh()
+})
 
 const form = reactive({
   body: '',

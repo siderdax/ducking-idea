@@ -8,9 +8,12 @@ const toast = useToast()
 const id = computed(() => String(route.params.id))
 
 const { data: assembly, refresh, error } = await useFetch<Assembly>(
-  () => `/api/assemblies/${id.value}`,
-  { key: 'assembly-detail' }
+  () => `/api/assemblies/${id.value}`
 )
+
+watch(id, () => {
+  refresh()
+})
 
 const form = reactive({
   title: '',

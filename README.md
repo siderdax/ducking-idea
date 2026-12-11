@@ -140,7 +140,7 @@ E2E는 별도 SQLite DB(`.data/e2e.db`)와 테스트 전용 로그인(`/api/auth
 - Vitest: 30개 통과 + 실제 모델 테스트 1개(기본 skip)
   - mock OpenAI 서버로 `idea_agent` 실행 → `search_notes` → `create_assembly` → SQLite 조립/노트 확인
   - `RUN_REAL_AGENT=1`로 실제 `DeepSeek-V4.1-Flash-1017` 모델의 `search_notes` 호출 확인 (통과)
-- Playwright: 11개 통과 (인증, 노트 CRUD/검색/연결, 조립, 모바일, 채팅 오프라인, mock vision OCR, 테마/언어 전환)
+- Playwright: 12개 통과 (인증, 노트 CRUD/검색/연결, 상세 페이지 새 노트 이동, 조립, 모바일, 채팅 오프라인, mock vision OCR, 테마/언어 전환)
 - `pnpm build` 통과
 - LangGraph 서버 `/ok` 및 `idea_agent` 그래프 등록 확인
 - Docker Compose app + agent healthy, `/api/health` → `{"ok":true,"agent":true}`
