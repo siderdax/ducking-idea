@@ -90,7 +90,7 @@ describe('chat utils', () => {
     ])
   })
 
-  it('drops intermediate tool-call turns', () => {
+  it('merges tool-call turns into one assistant message', () => {
     const messages = toChatMessages([
       { id: '1', type: 'human', content: '요약해줘' },
       {
@@ -115,9 +115,11 @@ describe('chat utils', () => {
     expect(messages).toEqual([
       { id: '1', role: 'user', parts: [{ type: 'text', text: '요약해줘' }] },
       {
-        id: '4',
+        id: '2',
         role: 'assistant',
         parts: [
+          { type: 'reasoning', text: 'search' },
+          { type: 'tool', text: 'search_notes' },
           { type: 'reasoning', text: 'report' },
           { type: 'text', text: '노트가 없습니다.' }
         ]

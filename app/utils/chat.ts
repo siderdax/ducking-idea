@@ -1,5 +1,5 @@
 export interface ChatMessagePart {
-  type: 'text' | 'reasoning'
+  type: 'text' | 'reasoning' | 'tool'
   text: string
 }
 
@@ -16,21 +16,6 @@ interface RawMessage {
   content?: unknown
   additional_kwargs?: Record<string, unknown>
   response_metadata?: Record<string, unknown>
-}
-
-function hasToolCallContent(content: unknown): boolean {
-  return Array.isArray(content) && content.some((part) => {
-    if (!part || typeof part !== 'object') return false
-    return (part as { type?: unknown }).type === 'tool_call'
-  })
-}
-
-function hasTextContent(content: unknown): boolean {
-  return Array.isArray(content) && content.some((part) => {
-    if (!part || typeof part !== 'object') return false
-    const record = part as { text?: unknown }
-    return typeof record.text === 'string' && record.text.trim().length > 0
-  })
 }
 
 export function contentToParts(content: unknown): ChatMessagePart[] {
@@ -53,6 +38,7 @@ export function contentToParts(content: unknown): ChatMessagePart[] {
         type?: unknown
         text?: unknown
         reasoning?: unknown
+        name?: unknown
       }
 
       if (record.type === 'reasoning') {
@@ -60,6 +46,14 @@ export function contentToParts(content: unknown): ChatMessagePart[] {
           ? record.reasoning
           : typeof record.text === 'string' ? record.text : ''
         if (text.trim()) parts.push({ type: 'reasoning', text })
+        continue
+      }
+
+      if (record.type === 'tool_call') {
+        parts.push({
+          type: 'tool',
+          text: typeof record.name === 'string' && record.name ? record.name : 'tool'
+        })
         continue
       }
 
@@ -99,36 +93,50 @@ export function toChatMessages(
   messages: RawMessage[],
   options: ToChatMessagesOptions = {}
 ): ChatMessage[] {
-  return messages
-    .filter((message) => {
-      if (!message || message.type === 'system' || message.type === 'tool') return false
-      // Keep the final answer, not the intermediate tool-call turns.
-      if (message.type === 'ai' && hasToolCallContent(message.content) && !hasTextContent(message.content)) {
-        return false
-      }
-      return true
-    })
-    .map((message, index): ChatMessage => {
-      const isUser = message.type === 'human' || message.role === 'user'
-      const parts = contentToParts(message.content)
-        .filter(part => !isUser || part.type === 'text')
+  const result: ChatMessage[] = []
+  let assistant: ChatMessage | null = null
 
-      if (!isUser && !parts.some(part => part.type === 'reasoning')) {
-        const reasoning = message.additional_kwargs?.reasoning_content
-          ?? message.response_metadata?.reasoning_content
-        if (typeof reasoning === 'string' && reasoning.trim()) {
-          parts.unshift({ type: 'reasoning', text: reasoning })
-        }
-      }
+  for (const [index, message] of messages.entries()) {
+    if (!message || message.type === 'system' || message.type === 'tool') continue
 
-      return {
-        id: message.id ?? `message-${index}`,
-        role: isUser ? 'user' : 'assistant',
-        parts
+    const isUser = message.type === 'human' || message.role === 'user'
+    const parts = contentToParts(message.content)
+      .filter(part => !isUser || part.type === 'text')
+
+    if (isUser) {
+      assistant = null
+      if (parts.length) {
+        result.push({
+          id: message.id ?? `message-${index}`,
+          role: 'user',
+          parts
+        })
       }
-    })
-    .filter(message =>
-      message.parts.length > 0
-      || (options.keepEmptyAssistant && message.role === 'assistant')
-    )
+      continue
+    }
+
+    if (!parts.some(part => part.type === 'reasoning')) {
+      const reasoning = message.additional_kwargs?.reasoning_content
+        ?? message.response_metadata?.reasoning_content
+      if (typeof reasoning === 'string' && reasoning.trim()) {
+        parts.unshift({ type: 'reasoning', text: reasoning })
+      }
+    }
+
+    if (!assistant) {
+      assistant = {
+        id: message.id ?? `assistant-${index}`,
+        role: 'assistant',
+        parts: []
+      }
+      result.push(assistant)
+    }
+
+    assistant.parts.push(...parts)
+  }
+
+  return result.filter(message =>
+    message.parts.length > 0
+    || (options.keepEmptyAssistant && message.role === 'assistant')
+  )
 }

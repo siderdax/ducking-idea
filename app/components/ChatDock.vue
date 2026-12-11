@@ -37,7 +37,7 @@ function onBackdropClick(event: MouseEvent) {
 
   <dialog
     ref="dialogRef"
-    class="chat-dock m-0 h-dvh max-h-dvh w-full max-w-md overflow-hidden border-l border-stone-200 bg-white p-0 text-stone-900 shadow-2xl open:flex open:flex-col dark:border-stone-800 dark:bg-stone-900 dark:text-stone-100"
+    class="chat-dock m-0 h-dvh max-h-dvh w-full max-w-4xl overflow-hidden border-l border-stone-200 bg-white p-0 text-stone-900 shadow-2xl open:flex open:flex-col dark:border-stone-800 dark:bg-stone-900 dark:text-stone-100"
     aria-labelledby="chat-dock-title"
     closedby="any"
     data-testid="chat-dock"

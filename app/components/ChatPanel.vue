@@ -54,8 +54,6 @@ const chatMessages = computed(() => {
   return messages
 })
 
-const toolCalls = computed(() => stream.toolCalls.value)
-
 const hasError = computed(() => Boolean(stream.error.value || errorText.value))
 const errorDescription = computed(() => errorText.value || errorMessage(stream.error.value))
 
@@ -63,10 +61,6 @@ const status = computed<'ready' | 'submitted' | 'streaming' | 'error'>(() => {
   if (hasError.value) return 'error'
   return stream.isLoading.value ? 'streaming' : 'ready'
 })
-
-const activeToolCalls = computed(() =>
-  status.value === 'streaming' || status.value === 'submitted' ? toolCalls.value : []
-)
 
 const userProps = { side: 'right' as const, variant: 'soft' as const }
 const assistantProps = {
@@ -200,7 +194,7 @@ watch(promptSeq, () => {
         :assistant="assistantProps"
         should-auto-scroll
         class="min-h-full"
-        :ui="{ footer: 'pt-3' }"
+        :ui="{ footer: 'pt-3 pb-3' }"
         data-testid="chat-messages"
       >
         <template #indicator>
@@ -217,6 +211,13 @@ watch(promptSeq, () => {
             >
               <MarkdownPreview :value="part.text" />
             </UChatReasoning>
+            <UChatTool
+              v-else-if="part.type === 'tool'"
+              :text="part.text"
+              :streaming="streaming && index === message.parts.length - 1"
+              icon="i-lucide-wrench"
+              chevron="leading"
+            />
             <MarkdownPreview
               v-else-if="message.role === 'assistant' && part.type === 'text'"
               :value="part.text"
@@ -238,25 +239,14 @@ watch(promptSeq, () => {
         </template>
 
         <template #footer>
-          <div class="space-y-2">
-            <div v-if="activeToolCalls.length" class="flex flex-wrap gap-1 px-2.5">
-              <UChatTool
-                v-for="tool in activeToolCalls"
-                :key="tool.id"
-                :text="tool.name"
-                :streaming="tool.status === 'running'"
-                :error="tool.status === 'error'"
-              />
-            </div>
-            <ChatComposer
-              v-model="input"
-              :status="status"
-              :placeholder="t('chat.placeholder')"
-              @submit="onSubmit"
-              @stop="stream.stop()"
-              @reload="retryLast"
-            />
-          </div>
+          <ChatComposer
+            v-model="input"
+            :status="status"
+            :placeholder="t('chat.placeholder')"
+            @submit="onSubmit"
+            @stop="stream.stop()"
+            @reload="retryLast"
+          />
         </template>
       </UChatMessages>
 
@@ -280,16 +270,7 @@ watch(promptSeq, () => {
           </div>
         </div>
 
-        <div class="space-y-2 px-2.5">
-          <div v-if="activeToolCalls.length" class="flex flex-wrap gap-1">
-            <UChatTool
-              v-for="tool in activeToolCalls"
-              :key="tool.id"
-              :text="tool.name"
-              :streaming="tool.status === 'running'"
-              :error="tool.status === 'error'"
-            />
-          </div>
+        <div class="space-y-2 px-2.5 pb-3">
           <ChatComposer
             v-model="input"
             :status="status"

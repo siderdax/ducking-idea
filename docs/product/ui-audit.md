@@ -72,8 +72,8 @@
 ## 채팅 레이아웃 정리
 
 - **문제**: `UChatPromptSubmit`이 `UChatPrompt` 기본 슬롯으로 들어가 입력 영역(body) 안에 렌더링되고, 메시지 카드와 prompt가 분리되어 Nuxt UI chat 템플릿과 달랐음.
-- **수정**: `ChatComposer`로 prompt와 footer 전송 버튼을 캡슐화하고, `UChatMessages`의 `#content`/`#footer` 슬롯으로 메시지와 prompt를 구성. assistant는 outline + avatar, user는 soft. reasoning은 `UChatReasoning`, 도구 호출만 있는 중간 턴은 숨김.
-- **검증**: Playwright에서 전송 버튼이 textarea 아래(footer)에 있고 오른쪽에 정렬되는지 bounding box로 확인. 실제 에이전트 응답으로 reasoning/답변 렌더링 확인.
+- **수정**: `ChatComposer`로 prompt와 footer 전송 버튼을 캡슐화하고, `UChatMessages`의 `#content`/`#footer` 슬롯으로 메시지와 prompt를 구성. assistant는 outline + avatar, user는 soft. reasoning은 `UChatReasoning`, 도구 호출은 assistant 메시지 안에 `UChatTool`로 inline 표시.
+- **검증**: Playwright에서 전송 버튼이 textarea 아래(footer)에 있고 오른쪽에 정렬되는지 bounding box로 확인. 실제 에이전트 응답으로 reasoning/도구 이름/답변이 메시지 안에 순서대로 렌더링되는지 확인.
 
 ## 검증
 

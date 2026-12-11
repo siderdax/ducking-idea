@@ -80,7 +80,7 @@ UI에서는 제목·유형 입력을 노출하지 않는다. 제목은 본문 �
 - UI는 별도 `/chat` 페이지가 아니라 전역 플로팅 채팅(`ChatDock`)이다. 레이아웃에 한 번 마운트해 페이지 이동에도 `useStream` 상태와 입력이 유지된다. `useChatPanel`이 열기/닫기/새 대화/프롬프트 전달을 관리한다.
 - 채팅 UI는 `UChatMessages`, `UChatReasoning`, `UChatTool`, `UChatPrompt`, `UChatPromptSubmit`, `UChatShimmer`을 사용한다. `ChatComposer`가 prompt와 footer 전송 버튼을 캡슐화한다.
 - 메시지는 `UChatMessages`의 `#content` 슬롯에서 렌더링하고, prompt는 `#footer` 슬롯에 두어 메시지 목록 하단에 고정한다. 전송 버튼은 `UChatPrompt`의 `#footer` 슬롯에 두어 입력 영역과 분리한다.
-- 도구 호출만 있는 중간 assistant 턴은 숨기고 최종 답변만 표시한다. reasoning 콘텐츠 블록은 `UChatReasoning`으로 접이식 표시한다.
+- 도구 호출은 assistant 메시지의 part로 병합해 `UChatTool`로 reasoning/text와 같은 순서로 표시한다. reasoning 콘텐츠 블록은 `UChatReasoning`으로 접이식 표시한다.
 - 전송 버튼은 입력이 비어 있으면 disabled, 오류 상태에서는 reload를 제공한다.
 - `/api/agent` 프록시는 요청 전에 Agent Server `/ok`를 확인하고, 오프라인이면 503을 반환한다.
 - Nuxt UI의 `UChatMessages`/`UChatPrompt`는 AI SDK 전용이 아니라 `messages`/`status` prop 기반이므로, LangChain 메시지를 `{ id, role, parts }`로 매핑해 사용한다.
