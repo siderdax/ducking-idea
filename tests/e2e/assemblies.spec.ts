@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { createNoteViaApi, gotoHydrated, loginAs, uniqueTitle } from './helpers'
 
-test.describe('어셈블실', () => {
+test.describe('어셈블', () => {
   test.beforeEach(async ({ page }) => {
     await loginAs(page)
   })

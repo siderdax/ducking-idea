@@ -87,12 +87,26 @@
 - **수정**: `STATUS_BADGE_CLASSES`로 씨앗 stone, 숙성 amber, 검증 sky, 제작 emerald, 보관 violet을 적용.
 - **검증**: Vitest에서 상태별 class가 모두 다른 것을 확인하고, Playwright에서 5개 칩의 computed color가 모두 다른 것을 확인.
 
+## 노트 사진 첨부
+
+- 노트 상세에 사진 카드 추가. 파일 선택 → 클라이언트에서 최대 1600px JPEG로 리사이즈 → multipart 업로드 → 썸네일 그리드 표시/삭제.
+- 저장 위치: `/data/uploads` (로컬 `.data/uploads`), DB에는 `note_attachments` 메타데이터만 저장.
+- 파일 서빙: `/api/notes/:id/attachments/:attachmentId/file` (인증 필요).
+- 검증: E2E `노트에 사진을 첨부하고 삭제한다` 통과.
+
+## 세션 쿠키 만료
+
+- **문제**: `nuxt-auth-utils` 기본값에는 `maxAge`가 없어 세션 쿠키로 동작. 데스크톱 Chrome은 유지되지만 iOS Safari에서 로그아웃되는 현상이 발생.
+- **수정**: `runtimeConfig.session.maxAge = 30일`. 실제 `Set-Cookie`에 `Max-Age=2592000; HttpOnly; Secure; SameSite=Lax` 확인.
+- Safari Home Screen PWA의 WebKit 세션 쿠키 리셋 이슈도 persistent cookie로 완화.
+
 ## 검증
 
 ```text
-Playwright: 13 passed
+Playwright: 14 passed
 - 인증/로그아웃/사용자 분리
 - 노트 CRUD/검색/즐겨찾기/연결
+- 노트 사진 첨부/표시/삭제
 - 어셈블 생성/노트 추가/브리프
 - 모바일 메뉴/빠른 캡처/OCR 진입점
 - 플로팅 채팅 열기/페이지 이동 후 입력 유지

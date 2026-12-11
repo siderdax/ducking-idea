@@ -6,7 +6,7 @@
   "nav": {
     "dashboard": "대시보드",
     "notes": "노트",
-    "assemblies": "어셈블실",
+    "assemblies": "어셈블",
     "agent": "에이전트"
   },
   "common": {
@@ -50,7 +50,7 @@
     "viewAll": "전체",
     "resurface": "오늘의 재발견",
     "resurfaceEmpty": "노트가 쌓이면 표시됩니다.",
-    "assemblies": "어셈블실",
+    "assemblies": "어셈블",
     "assemblyEmpty": "노트를 어셈블해보세요.",
     "noNotes": "노트 없음",
     "noNotesDescription": "첫 아이디어를 적어보세요.",
@@ -93,6 +93,15 @@
     "saved": "저장됨",
     "status": "상태",
     "tags": "태그",
+    "photos": "사진",
+    "addPhoto": "사진 추가",
+    "noPhotos": "첨부된 사진이 없습니다.",
+    "photoLimit": "JPG · PNG · WebP · GIF · 최대 10MB",
+    "photoAdded": "사진을 추가했습니다.",
+    "photoDeleted": "사진을 삭제했습니다.",
+    "photoFailed": "사진을 추가하지 못했습니다.",
+    "photoDeleteFailed": "사진을 삭제하지 못했습니다.",
+    "photoDelete": "사진 삭제",
     "links": "연결",
     "url": "URL",
     "urlPlaceholder": "YouTube 또는 사이트 URL",
@@ -124,7 +133,7 @@
     "bodyRequired": "메모를 입력하세요."
   },
   "assemblies": {
-    "title": "어셈블실",
+    "title": "어셈블",
     "subtitle": "노트 → 브리프",
     "new": "새 어셈블",
     "emptyTitle": "어셈블 없음",
@@ -141,7 +150,7 @@
     "createFailed": "생성 실패"
   },
   "assembly": {
-    "back": "어셈블실",
+    "back": "어셈블",
     "agent": "에이전트 검토",
     "brief": "제품 브리프",
     "template": "템플릿",

@@ -68,6 +68,31 @@ test.describe('노트', () => {
     await expect(page.getByTestId('note-body')).toHaveValue(secondBody)
   })
 
+  test('노트에 사진을 첨부하고 삭제한다', async ({ page }) => {
+    const title = uniqueTitle('사진 노트')
+    const note = await createNoteViaApi(page, { title, body: '사진 첨부 테스트' })
+    await gotoHydrated(page, `/notes/${note.id}`)
+
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAFElEQVR4nGP8n2LEAANMDEgANwcAUOsBnYZdQR0AAAAASUVORK5CYII=',
+      'base64'
+    )
+
+    await page.getByTestId('note-photo-input').setInputFiles({
+      name: 'photo.png',
+      mimeType: 'image/png',
+      buffer: png
+    })
+
+    await expect(page.getByTestId('note-attachment')).toHaveCount(1)
+    const image = page.getByTestId('note-attachment').locator('img')
+    await expect(image).toBeVisible()
+    await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0)
+
+    await page.getByTestId('note-photo-delete').click()
+    await expect(page.getByTestId('note-attachment')).toHaveCount(0)
+  })
+
   test('링크를 추가하면 연결된 노트와 백링크가 보인다', async ({ page }) => {
     const sourceTitle = uniqueTitle('연결 원본')
     const targetTitle = uniqueTitle('연결 대상')

@@ -24,6 +24,7 @@ Nuxt 앱 :3000
 ## 인증
 
 - `nuxt-auth-utils`의 sealed cookie 세션을 사용한다. 세션 비밀값은 `NUXT_APP_SECRET`(32자 이상)에서 파생된다.
+- `runtimeConfig.session.maxAge`를 30일로 설정해 persistent cookie(`Max-Age=2592000`, HttpOnly, Secure, SameSite=Lax)로 유지한다. Safari/iOS에서 세션 쿠키가 사라지는 문제를 방지한다.
 - 소셜 로그인: GitHub, Google. 최초 로그인 시 `users` 테이블에 자동 생성된다.
 - OAuth 콜백: `/auth/github`, `/auth/google`.
 - `server/middleware/auth.ts`가 `/api/*`를 보호하고, `event.context.userId`를 설정한다. 예외: `/api/health`, `/api/auth/*`, `/api/_auth/*`.
@@ -38,6 +39,7 @@ Nuxt 앱 :3000
 | `notes` | 아이디어 노트. `user_id`, 제목/본문/유형/상태/즐겨찾기/URL |
 | `tags` | 태그 이름(대소문자 무시 유니크) |
 | `note_tags` | 노트-태그 N:M |
+| `note_attachments` | 노트 사진. 파일은 `/data/uploads`에 저장하고 메타데이터만 DB에 보관 |
 | `links` | 노트 간 방향성 연결. 상세에서 양방향으로 조회 |
 | `assemblies` | 제품 어셈블(브리프). `user_id` |
 | `assembly_notes` | 어셈블-노트 N:M |
@@ -59,6 +61,9 @@ UI에서는 제목·유형 입력을 노출하지 않는다. 제목은 본문 �
 | DELETE | `/api/notes/:id` | 노트 삭제(연결/태그 cascade) |
 | POST | `/api/notes/:id/links` | 노트 연결 |
 | DELETE | `/api/notes/:id/links/:targetId` | 연결 해제 |
+| POST | `/api/notes/:id/attachments` | 노트 사진 업로드(multipart, 최대 10MB) |
+| DELETE | `/api/notes/:id/attachments/:attachmentId` | 노트 사진 삭제 |
+| GET | `/api/notes/:id/attachments/:attachmentId/file` | 노트 사진 파일(인증 필요) |
 | GET | `/api/tags` | 사용자 태그 + 사용 횟수 |
 | GET | `/api/stats` | 사용자 통계 |
 | GET | `/api/random-note` | 재발견용 무작위 노트 |
@@ -110,10 +115,10 @@ UI에서는 제목·유형 입력을 노출하지 않는다. 제목은 본문 �
 
 ## 테스트
 
-- 단위: Vitest — repository(사용자 스코프 포함), 포맷/URL/채팅 매핑 유틸(추론/도구 턴 포함), Zod 부분 수정 스키마.
+- 단위: Vitest — repository(사용자 스코프/사진 첨부 포함), 포맷/URL/채팅 매핑 유틸(추론/도구 턴 포함), Zod 부분 수정 스키마.
 - 통합: mock OpenAI 호환 서버를 띄우고 `idea_agent`를 직접 실행한다. `configurable.userId`를 전달해 `search_notes` → `create_assembly` 도구가 실제로 호출되는지, SQLite에 어셈블과 2개 노트가 저장되는지 검증한다.
 - 실제 모델: `RUN_REAL_AGENT=1 pnpm test:real-agent`로 Steelcup vLLM 모델의 `search_notes` 호출을 검증한다(기본은 skip).
-- E2E: Playwright — 인증/로그아웃/사용자 분리, 노트 CRUD/검색/즐겨찾기/연결, 어셈블 생성/노트 추가/브리프/에이전트 이동, 모바일 메뉴/OCR 진입점, 채팅 오프라인 상태, mock vision `/api/ocr`, 테마/언어 전환.
+- E2E: Playwright — 인증/로그아웃/사용자 분리, 노트 CRUD/검색/즐겨찾기/연결/사진 첨부, 어셈블 생성/노트 추가/브리프/에이전트 이동, 모바일 메뉴/OCR 진입점, 채팅 오프라인 상태, mock vision `/api/ocr`, 테마/언어 전환.
 - E2E는 `AUTH_TEST_MODE=1`, 별도 SQLite DB(`.data/e2e.db`), mock OpenAI 서버(`:4010`)를 사용한다.
 
 ## 보안/한계

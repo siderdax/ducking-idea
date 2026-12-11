@@ -13,9 +13,10 @@
 - **빠른 캡처**: 상단/사이드바 버튼, ⌘K 검색, 본문 중심 모달(제목·유형 입력 없음)
 - **자동 제목/유형**: 본문 첫 줄에서 제목 자동 생성, 유형은 기본값 + 에이전트가 추론
 - **노트 관리**: 검색, 상태/태그/즐겨찾기 필터, 정렬, 카드/리스트 보기
+- **사진 첨부**: 노트 상세에서 이미지 업로드·삭제, 모바일 사진 선택, `/data/uploads` 저장
 - **연결과 발견**: 노트 간 연결, 백링크, 태그 기반 관련 노트, "오늘의 재발견"(무작위 재노출)
 - **아이디어 파이프라인**: 씨앗 → 숙성 중 → 검증 중 → 제작 중 → 보관
-- **어셈블실**: 여러 노트를 하나의 제품 브리프로 묶고, 문제/대상/핵심 루프/차별점/리스크/다음 단계 작성
+- **어셈블**: 여러 노트를 하나의 제품 브리프로 묶고, 문제/대상/핵심 루프/차별점/리스크/다음 단계 작성
 - **플로팅 에이전트**: 모든 페이지에서 플로팅 버튼으로 채팅 팝업을 열고, 페이지 이동에도 대화 상태 유지
 - **에이전트**: LangGraph + Deep Agents 기반 챗봇이 사용자의 노트를 검색·연결·어셈블
 - **모바일 OCR**: 종이 메모를 촬영해 텍스트 추출 → 사용자가 확인 후 저장
@@ -142,10 +143,10 @@ pnpm build           # 프로덕션 빌드
 E2E는 별도 SQLite DB(`.data/e2e.db`)와 테스트 전용 로그인(`/api/auth/test`, `AUTH_TEST_MODE=1`)을 사용한다. 프로덕션에서는 테스트 로그인을 켜지 않는다.
 
 현재 검증 상태:
-- Vitest: 36개 통과 + 실제 모델 테스트 1개(기본 skip)
+- Vitest: 37개 통과 + 실제 모델 테스트 1개(기본 skip)
   - mock OpenAI 서버로 `idea_agent` 실행 → `search_notes` → `create_assembly` → SQLite 어셈블/노트 확인
   - `RUN_REAL_AGENT=1`로 실제 `DeepSeek-V4.1-Flash-1017` 모델의 `search_notes` 호출 확인 (통과)
-- Playwright: 13개 통과 (인증, 노트 CRUD/검색/연결, 상세 페이지 새 노트 이동, 어셈블, 모바일, 플로팅 채팅/전송 버튼, mock vision OCR, 테마/언어 전환)
+- Playwright: 14개 통과 (인증, 노트 CRUD/검색/연결/사진 첨부, 상세 페이지 새 노트 이동, 어셈블, 모바일, 플로팅 채팅/전송 버튼, mock vision OCR, 테마/언어 전환)
 - `pnpm build` 통과
 - LangGraph 서버 `/ok` 및 `idea_agent` 그래프 등록 확인
 - Docker Compose app + agent healthy, `/api/health` → `{"ok":true,"agent":true}`
@@ -172,13 +173,14 @@ research_notes/      리서치 원본 노트
 - [타이포그래피](docs/design/typography.md)
 - [아키텍처 개요](docs/architecture/overview.md)
 - [Docker Compose 운영](docs/architecture/docker-compose.md)
+- [YouTube 영상 분석 계획](docs/architecture/youtube-analysis-plan.md)
 - [아이디어 노트 관리 전략 보고서](reports/아이디어%20노트%20관리%20전략.md)
 
 ## 로드맵
 
 - [x] Nuxt UI 기반 UI, 나눔고딕/제트브레인즈 모노
 - [x] 노트 CRUD, 태그, 검색/필터, 즐겨찾기, 연결/백링크
-- [x] 어셈블실(제품 브리프)
+- [x] 어셈블(제품 브리프)
 - [x] GitHub/Google 소셜 로그인, 사용자별 데이터 분리
 - [x] LangGraph/Deep Agents 에이전트 + `@langchain/vue` 채팅
 - [x] 모바일 OCR 진입점, URL/YouTube 저장

@@ -42,7 +42,18 @@ export interface Note extends NoteSummary {
   backlinkCount: number
 }
 
+export interface NoteAttachment {
+  id: string
+  noteId: string
+  filename: string
+  mimeType: string
+  size: number
+  createdAt: string
+  url: string
+}
+
 export interface NoteDetail extends Note {
+  attachments: NoteAttachment[]
   links: NoteSummary[]
   backlinks: NoteSummary[]
   related: NoteSummary[]
@@ -132,4 +143,5 @@ export interface ExportPayload {
   assemblies: unknown[]
   noteTags: unknown[]
   assemblyNotes: unknown[]
+  attachments: unknown[]
 }

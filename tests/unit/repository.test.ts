@@ -75,6 +75,23 @@ describe('notes', () => {
     expect(repo.listNotes({ tag: 'old' }).total).toBe(0)
   })
 
+  it('stores and deletes note attachments', () => {
+    const note = repo.createNote({ title: '사진 노트' })
+    const attachment = repo.addAttachment(note.id, {
+      filename: 'photo.jpg',
+      mimeType: 'image/jpeg',
+      size: 1234
+    })
+
+    expect(attachment).not.toBeNull()
+    expect(attachment!.url).toBe(`/api/notes/${note.id}/attachments/${attachment!.id}/file`)
+    expect(repo.getNote(note.id)?.attachments).toHaveLength(1)
+    expect(repo.getAttachment(note.id, attachment!.id)?.filename).toBe('photo.jpg')
+
+    expect(repo.deleteAttachment(note.id, attachment!.id)?.filename).toBe('photo.jpg')
+    expect(repo.getNote(note.id)?.attachments).toHaveLength(0)
+  })
+
   it('returns note detail with links, backlinks and related notes', () => {
     const a = repo.createNote({ title: 'A', tags: ['공통'] })
     const b = repo.createNote({ title: 'B', tags: ['공통'] })
@@ -209,11 +226,13 @@ describe('export', () => {
     const b = repo.createNote({ title: 'B' })
     repo.addLink(a.id, b.id)
     repo.createAssembly({ title: '어셈블', noteIds: [a.id] })
+    repo.addAttachment(a.id, { filename: 'photo.jpg', mimeType: 'image/jpeg', size: 1234 })
 
     const data = repo.exportData()
     expect(data.notes).toHaveLength(2)
     expect(data.links).toHaveLength(1)
     expect(data.assemblies).toHaveLength(1)
+    expect(data.attachments).toHaveLength(1)
     expect(data.exportedAt).toMatch(/T/)
   })
 })

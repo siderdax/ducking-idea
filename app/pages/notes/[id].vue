@@ -28,6 +28,8 @@ const saving = ref(false)
 const preview = ref(false)
 const deleteOpen = ref(false)
 const linkTarget = ref('')
+const photoInput = ref<HTMLInputElement | null>(null)
+const uploadingPhoto = ref(false)
 
 function snapshot() {
   return JSON.stringify({
@@ -131,6 +133,37 @@ async function removeLink(targetId: string) {
   }
 }
 
+async function onPhotoSelected(event: Event) {
+  const target = event.target as HTMLInputElement
+  const file = target.files?.[0]
+  if (!file) return
+
+  uploadingPhoto.value = true
+  try {
+    const blob = await fileToResizedBlob(file)
+    const body = new FormData()
+    body.append('file', blob, 'photo.jpg')
+    await $fetch(`/api/notes/${id.value}/attachments`, { method: 'POST', body })
+    await refresh()
+    toast.add({ title: t('note.photoAdded'), color: 'success', icon: 'i-lucide-image' })
+  } catch (err) {
+    toast.add({ title: t('note.photoFailed'), description: errorMessage(err), color: 'error', icon: 'i-lucide-circle-alert' })
+  } finally {
+    uploadingPhoto.value = false
+    target.value = ''
+  }
+}
+
+async function removeAttachment(attachmentId: string) {
+  try {
+    await $fetch(`/api/notes/${id.value}/attachments/${attachmentId}`, { method: 'DELETE' })
+    await refresh()
+    toast.add({ title: t('note.photoDeleted'), color: 'success', icon: 'i-lucide-trash-2' })
+  } catch (err) {
+    toast.add({ title: t('note.photoDeleteFailed'), description: errorMessage(err), color: 'error' })
+  }
+}
+
 async function createAssembly() {
   try {
     const assembly = await $fetch<Assembly>('/api/assemblies', {
@@ -230,6 +263,61 @@ async function remove() {
             <h2 class="text-sm font-extrabold">{{ t('note.tags') }}</h2>
           </template>
           <TagInput v-model="form.tags" class="w-full" />
+        </UCard>
+
+        <UCard>
+          <template #header>
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-extrabold">{{ t('note.photos') }}</h2>
+              <UButton
+                icon="i-lucide-image-plus"
+                :label="t('note.addPhoto')"
+                size="sm"
+                variant="subtle"
+                :loading="uploadingPhoto"
+                data-testid="note-photo-add"
+                @click="photoInput?.click()"
+              />
+            </div>
+          </template>
+
+          <input
+            ref="photoInput"
+            type="file"
+            accept="image/*"
+            class="hidden"
+            data-testid="note-photo-input"
+            @change="onPhotoSelected"
+          >
+
+          <div v-if="note.attachments.length" class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <div
+              v-for="attachment in note.attachments"
+              :key="attachment.id"
+              class="group relative overflow-hidden rounded-lg border border-stone-200 dark:border-stone-700"
+              data-testid="note-attachment"
+            >
+              <img
+                :src="attachment.url"
+                :alt="`${note.title} photo`"
+                class="aspect-square w-full object-cover"
+                loading="lazy"
+              >
+              <UButton
+                icon="i-lucide-x"
+                color="error"
+                variant="solid"
+                size="xs"
+                square
+                class="absolute right-1.5 top-1.5"
+                :aria-label="t('note.photoDelete')"
+                data-testid="note-photo-delete"
+                @click="removeAttachment(attachment.id)"
+              />
+            </div>
+          </div>
+          <p v-else class="text-sm text-stone-500 dark:text-stone-400">{{ t('note.noPhotos') }}</p>
+          <p class="mt-2 text-xs text-stone-400">{{ t('note.photoLimit') }}</p>
         </UCard>
       </div>
 

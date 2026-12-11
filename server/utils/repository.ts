@@ -12,6 +12,7 @@ import {
   type CreateNoteInput,
   type ExportPayload,
   type Note,
+  type NoteAttachment,
   type NoteDetail,
   type NoteFilters,
   type NoteStatus,
@@ -108,6 +109,21 @@ function toNote(row: Row, tags: string[]): Note {
   }
 }
 
+function toNoteAttachment(row: Row): NoteAttachment {
+  const noteId = asString(row.noteId)
+  const id = asString(row.id)
+
+  return {
+    id,
+    noteId,
+    filename: asString(row.filename),
+    mimeType: asString(row.mimeType),
+    size: Number(row.size ?? 0),
+    createdAt: asString(row.createdAt),
+    url: `/api/notes/${noteId}/attachments/${id}/file`
+  }
+}
+
 function toAssemblySummary(row: Row): AssemblySummary {
   return {
     id: asString(row.id),
@@ -130,6 +146,11 @@ const NOTE_COLUMNS = `
 const SUMMARY_COLUMNS = `
   n.id, n.title, n.type, n.status, n.favorite, n.url,
   n.updated_at AS updatedAt
+`
+
+const ATTACHMENT_COLUMNS = `
+  a.id, a.note_id AS noteId, a.filename, a.mime_type AS mimeType,
+  a.size, a.created_at AS createdAt
 `
 
 function ensureColumn(db: DatabaseSync, table: string, column: string, definition: string) {
@@ -188,6 +209,15 @@ export function migrate(db: DatabaseSync) {
       CHECK (source_id <> target_id)
     );
 
+    CREATE TABLE IF NOT EXISTS note_attachments (
+      id TEXT PRIMARY KEY,
+      note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
+      filename TEXT NOT NULL,
+      mime_type TEXT NOT NULL,
+      size INTEGER NOT NULL,
+      created_at TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS assemblies (
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL DEFAULT 'local',
@@ -212,6 +242,7 @@ export function migrate(db: DatabaseSync) {
     CREATE INDEX IF NOT EXISTS idx_assemblies_user ON assemblies(user_id, updated_at DESC);
     CREATE INDEX IF NOT EXISTS idx_links_target ON links(target_id);
     CREATE INDEX IF NOT EXISTS idx_note_tags_tag ON note_tags(tag_id);
+    CREATE INDEX IF NOT EXISTS idx_note_attachments_note ON note_attachments(note_id);
     CREATE INDEX IF NOT EXISTS idx_assembly_notes_note ON assembly_notes(note_id);
   `)
 
@@ -227,6 +258,13 @@ export interface Repository {
   getNote(id: string, userId?: string): NoteDetail | null
   updateNote(id: string, input: UpdateNoteInput, userId?: string): Note | null
   deleteNote(id: string, userId?: string): boolean
+  addAttachment(
+    noteId: string,
+    input: { filename: string; mimeType: string; size: number },
+    userId?: string
+  ): NoteAttachment | null
+  getAttachment(noteId: string, attachmentId: string, userId?: string): NoteAttachment | null
+  deleteAttachment(noteId: string, attachmentId: string, userId?: string): NoteAttachment | null
   addLink(sourceId: string, targetId: string, userId?: string): boolean
   removeLink(sourceId: string, targetId: string, userId?: string): boolean
   listTags(userId?: string): TagCount[]
@@ -278,6 +316,17 @@ export function createRepository(db: DatabaseSync): Repository {
       map.set(noteId, list)
     }
     return map
+  }
+
+  function attachmentsFor(noteId: string): NoteAttachment[] {
+    const rows = db.prepare(`
+      SELECT ${ATTACHMENT_COLUMNS}
+      FROM note_attachments a
+      WHERE a.note_id = ?
+      ORDER BY a.created_at ASC
+    `).all(noteId) as Row[]
+
+    return rows.map(toNoteAttachment)
   }
 
   function setTags(noteId: string, tags: string[]) {
@@ -494,6 +543,7 @@ export function createRepository(db: DatabaseSync): Repository {
 
     return {
       ...note,
+      attachments: attachmentsFor(id),
       links: getSummaries(links),
       backlinks: getSummaries(backlinks),
       related: getSummaries(related)
@@ -568,6 +618,65 @@ export function createRepository(db: DatabaseSync): Repository {
     const result = db.prepare(`DELETE FROM notes ${where}`).run(id, ...(userId ? [userId] : []))
     cleanupTags()
     return Number(result.changes) > 0
+  }
+
+  function addAttachment(
+    noteId: string,
+    input: { filename: string; mimeType: string; size: number },
+    userId?: string
+  ): NoteAttachment | null {
+    const conditions = ['id = ?']
+    const params: string[] = [noteId]
+    if (userId) {
+      conditions.push('user_id = ?')
+      params.push(userId)
+    }
+
+    const note = db.prepare(`SELECT id FROM notes WHERE ${conditions.join(' AND ')}`).get(...params)
+    if (!note) return null
+
+    const id = randomUUID()
+    const createdAt = now()
+    db.prepare(`
+      INSERT INTO note_attachments (id, note_id, filename, mime_type, size, created_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).run(id, noteId, input.filename, input.mimeType, input.size, createdAt)
+
+    return {
+      id,
+      noteId,
+      filename: input.filename,
+      mimeType: input.mimeType,
+      size: input.size,
+      createdAt,
+      url: `/api/notes/${noteId}/attachments/${id}/file`
+    }
+  }
+
+  function getAttachment(noteId: string, attachmentId: string, userId?: string): NoteAttachment | null {
+    const conditions = ['a.id = ?', 'a.note_id = ?']
+    const params: string[] = [attachmentId, noteId]
+    if (userId) {
+      conditions.push('n.user_id = ?')
+      params.push(userId)
+    }
+
+    const row = db.prepare(`
+      SELECT ${ATTACHMENT_COLUMNS}
+      FROM note_attachments a
+      JOIN notes n ON n.id = a.note_id
+      WHERE ${conditions.join(' AND ')}
+    `).get(...params) as Row | undefined
+
+    return row ? toNoteAttachment(row) : null
+  }
+
+  function deleteAttachment(noteId: string, attachmentId: string, userId?: string): NoteAttachment | null {
+    const attachment = getAttachment(noteId, attachmentId, userId)
+    if (!attachment) return null
+
+    db.prepare('DELETE FROM note_attachments WHERE id = ? AND note_id = ?').run(attachmentId, noteId)
+    return attachment
   }
 
   function addLink(sourceId: string, targetId: string, userId?: string): boolean {
@@ -858,6 +967,12 @@ export function createRepository(db: DatabaseSync): Repository {
           SELECT an.* FROM assembly_notes an
           JOIN assemblies a ON a.id = an.assembly_id
           WHERE a.user_id = ?
+        `).all(userId) as unknown[],
+        attachments: db.prepare(`
+          SELECT a.* FROM note_attachments a
+          JOIN notes n ON n.id = a.note_id
+          WHERE n.user_id = ?
+          ORDER BY a.created_at ASC
         `).all(userId) as unknown[]
       }
     }
@@ -869,7 +984,8 @@ export function createRepository(db: DatabaseSync): Repository {
       links: db.prepare('SELECT * FROM links ORDER BY created_at ASC').all() as unknown[],
       assemblies: db.prepare('SELECT * FROM assemblies ORDER BY created_at ASC').all() as unknown[],
       noteTags: db.prepare('SELECT * FROM note_tags').all() as unknown[],
-      assemblyNotes: db.prepare('SELECT * FROM assembly_notes').all() as unknown[]
+      assemblyNotes: db.prepare('SELECT * FROM assembly_notes').all() as unknown[],
+      attachments: db.prepare('SELECT * FROM note_attachments ORDER BY created_at ASC').all() as unknown[]
     }
   }
 
@@ -881,6 +997,9 @@ export function createRepository(db: DatabaseSync): Repository {
     getNote,
     updateNote,
     deleteNote,
+    addAttachment,
+    getAttachment,
+    deleteAttachment,
     addLink,
     removeLink,
     listTags,
