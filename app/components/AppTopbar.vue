@@ -2,6 +2,7 @@
 const { t } = useI18n()
 const route = useRoute()
 const { openCapture } = useQuickCapture()
+const { openChat } = useChatPanel()
 const sidebarOpen = useState('sidebar-open', () => false)
 const search = ref('')
 
@@ -9,7 +10,6 @@ const pageTitle = computed(() => {
   if (route.path === '/') return t('nav.dashboard')
   if (route.path.startsWith('/notes')) return t('nav.notes')
   if (route.path.startsWith('/assemblies')) return t('nav.assemblies')
-  if (route.path.startsWith('/chat')) return t('nav.agent')
   return t('app.name')
 })
 
@@ -83,12 +83,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           @click="openCapture"
         />
         <UButton
-          to="/chat"
           icon="i-lucide-sparkles"
           color="neutral"
           variant="subtle"
           square
           :aria-label="t('nav.agent')"
+          @click="openChat()"
         />
       </div>
     </div>

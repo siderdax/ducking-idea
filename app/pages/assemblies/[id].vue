@@ -3,6 +3,7 @@ import type { Assembly, AssemblyStatus, Note } from '~~/shared/types'
 
 const { t, locale } = useI18n()
 const { assemblyStatusOptions } = useLabels()
+const { openChat } = useChatPanel()
 const route = useRoute()
 const toast = useToast()
 const id = computed(() => String(route.params.id))
@@ -157,7 +158,7 @@ function applyTemplate() {
 }
 
 function askAgent() {
-  navigateTo({ path: '/chat', query: { prompt: agentPrompt.value } })
+  openChat(agentPrompt.value)
 }
 
 async function remove() {

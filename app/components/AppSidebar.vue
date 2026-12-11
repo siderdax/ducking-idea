@@ -5,14 +5,14 @@ const emit = defineEmits<{ navigate: [] }>()
 const { t } = useI18n()
 const route = useRoute()
 const { openCapture } = useQuickCapture()
+const { openChat } = useChatPanel()
 const colorMode = useColorMode()
 const { user, clear } = useUserSession()
 
 const items = computed(() => [
   { to: '/', label: t('nav.dashboard'), icon: 'i-lucide-layout-dashboard' },
   { to: '/notes', label: t('nav.notes'), icon: 'i-lucide-sticky-note' },
-  { to: '/assemblies', label: t('nav.assemblies'), icon: 'i-lucide-blocks' },
-  { to: '/chat', label: t('nav.agent'), icon: 'i-lucide-sparkles' }
+  { to: '/assemblies', label: t('nav.assemblies'), icon: 'i-lucide-blocks' }
 ])
 
 function isActive(to: string) {
@@ -36,7 +36,7 @@ async function logout() {
 <template>
   <div class="flex h-full flex-col gap-4 overflow-y-auto p-4">
     <NuxtLink to="/" class="flex items-center gap-2.5 px-1" @click="emit('navigate')">
-      <img src="/duck.svg" alt="" class="size-9 shrink-0">
+      <img src="/brand/app-icon.png" alt="" class="size-9 shrink-0 rounded-lg shadow-sm">
       <div class="min-w-0">
         <p class="truncate text-base font-extrabold leading-tight">{{ t('app.name') }}</p>
         <p class="truncate text-[11px] text-stone-500 dark:text-stone-400">{{ t('app.tagline') }}</p>
@@ -65,6 +65,15 @@ async function logout() {
         <UIcon :name="item.icon" class="size-4" />
         {{ item.label }}
       </NuxtLink>
+      <UButton
+        icon="i-lucide-sparkles"
+        :label="t('nav.agent')"
+        color="neutral"
+        variant="ghost"
+        block
+        class="justify-start"
+        @click="openChat(); emit('navigate')"
+      />
     </nav>
 
     <div class="mt-auto space-y-2 border-t border-stone-200 pt-3 dark:border-stone-800">

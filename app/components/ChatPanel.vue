@@ -2,13 +2,13 @@
 import { useStream } from '@langchain/vue'
 
 const { t } = useI18n()
-const route = useRoute()
 const toast = useToast()
 const { user } = useUserSession()
+const { pendingPrompt, promptSeq, resetChat } = useChatPanel()
 
 const savedThread = import.meta.client ? localStorage.getItem('ducking-idea-thread') : null
 const threadId = ref<string | null>(savedThread)
-const input = ref(String(route.query.prompt ?? ''))
+const input = ref('')
 const errorText = ref('')
 const agentOnline = ref(true)
 
@@ -65,10 +65,7 @@ function useSuggestion(text: string) {
 }
 
 function newThread() {
-  if (import.meta.client) {
-    localStorage.removeItem('ducking-idea-thread')
-    window.location.href = '/chat'
-  }
+  resetChat()
 }
 
 onMounted(async () => {
@@ -80,9 +77,12 @@ onMounted(async () => {
   }
 })
 
-watch(() => route.query.prompt, (value) => {
-  if (value) input.value = String(value)
-})
+watch(promptSeq, () => {
+  if (pendingPrompt.value) {
+    input.value = pendingPrompt.value
+    pendingPrompt.value = ''
+  }
+}, { immediate: true })
 </script>
 
 <template>
@@ -125,7 +125,7 @@ watch(() => route.query.prompt, (value) => {
       </UChatMessages>
 
       <div v-else class="flex h-full flex-col items-center justify-center px-6 py-10 text-center">
-        <img src="/duck.svg" alt="" class="size-16 opacity-80">
+        <img src="/brand/app-icon.png" alt="" class="size-16 rounded-2xl shadow-sm">
         <h2 class="mt-4 text-lg font-extrabold">{{ t('chat.emptyTitle') }}</h2>
         <p class="mt-1 max-w-md text-sm leading-6 text-stone-500 dark:text-stone-400">
           {{ t('chat.emptyDescription') }}

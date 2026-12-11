@@ -4,6 +4,7 @@ import type { AssemblySummary, Note, Stats } from '~~/shared/types'
 const { t } = useI18n()
 const { assemblyStatusLabels } = useLabels()
 const { openCapture } = useQuickCapture()
+const { openChat } = useChatPanel()
 
 const { data: stats } = await useFetch<Stats>('/api/stats', { key: 'dashboard-stats' })
 const { data: recent } = await useFetch<{ notes: Note[]; total: number }>('/api/notes', {
@@ -31,10 +32,10 @@ const { data: assemblies } = await useFetch<AssemblySummary[]>('/api/assemblies'
         </p>
         <div class="mt-5 flex flex-wrap gap-2">
           <UButton icon="i-lucide-plus" size="lg" :label="t('common.newIdea')" data-testid="dashboard-quick-capture" @click="openCapture" />
-          <UButton to="/chat" icon="i-lucide-sparkles" size="lg" color="neutral" variant="subtle" :label="t('dashboard.agent')" />
+          <UButton icon="i-lucide-sparkles" size="lg" color="neutral" variant="subtle" :label="t('dashboard.agent')" @click="openChat()" />
         </div>
       </div>
-      <img src="/duck.svg" alt="" class="absolute -bottom-6 -right-4 size-32 opacity-20 sm:size-48">
+      <img src="/brand/duck-illustration.png" alt="" class="absolute -bottom-6 -right-4 size-32 opacity-20 sm:size-48">
     </section>
 
     <StatsCards v-if="stats" :stats="stats" />

@@ -25,6 +25,7 @@ const sidebarOpen = useState('sidebar-open', () => false)
       </main>
     </div>
 
+    <ChatDock />
     <QuickCaptureModal />
   </div>
 </template>

@@ -20,7 +20,9 @@ function login(provider: 'github' | 'google') {
 <template>
   <UCard :ui="{ body: 'p-6 sm:p-8' }">
     <div class="text-center">
-      <img src="/duck.svg" alt="" class="mx-auto size-14">
+      <div class="mx-auto flex size-28 items-center justify-center rounded-3xl bg-amber-100/80 ring-1 ring-amber-200/70 dark:bg-amber-900/20 dark:ring-amber-800/40">
+        <img src="/brand/duck-illustration.png" alt="" class="size-24 object-contain">
+      </div>
       <h1 class="mt-4 text-2xl font-extrabold">{{ t('app.name') }}</h1>
       <p class="mt-1 text-sm text-stone-500 dark:text-stone-400">{{ t('app.tagline') }}</p>
     </div>

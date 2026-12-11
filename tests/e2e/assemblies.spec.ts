@@ -29,7 +29,7 @@ test.describe('조립실', () => {
     await expect(page.getByText('저장됨', { exact: true })).toBeVisible()
 
     await page.getByTestId('assembly-agent').click()
-    await expect(page).toHaveURL(/\/chat\?prompt=/)
+    await expect(page.getByTestId('chat-dock')).toBeVisible()
     await expect(page.getByTestId('chat-prompt')).toHaveValue(/E2E 조립/)
   })
 })
