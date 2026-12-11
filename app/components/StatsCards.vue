@@ -6,6 +6,14 @@ const { t } = useI18n()
 const { statusLabels } = useLabels()
 
 const statuses: NoteStatus[] = ['seed', 'incubating', 'validating', 'building', 'archived']
+
+const pipelineClasses: Record<NoteStatus, string> = {
+  seed: 'border-stone-200 bg-stone-50/70 text-stone-600 dark:border-stone-800 dark:bg-stone-900/40 dark:text-stone-300',
+  incubating: 'border-amber-200 bg-amber-50/70 text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/20 dark:text-amber-300',
+  validating: 'border-sky-200 bg-sky-50/70 text-sky-700 dark:border-sky-900/60 dark:bg-sky-950/20 dark:text-sky-300',
+  building: 'border-emerald-200 bg-emerald-50/70 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/20 dark:text-emerald-300',
+  archived: 'border-violet-200 bg-violet-50/70 text-violet-700 dark:border-violet-900/60 dark:bg-violet-950/20 dark:text-violet-300'
+}
 </script>
 
 <template>
@@ -16,13 +24,14 @@ const statuses: NoteStatus[] = ['seed', 'incubating', 'validating', 'building', 
         <UIcon name="i-lucide-workflow" class="size-4 text-stone-400" />
       </div>
 
-      <div class="mt-3 grid grid-cols-2 overflow-hidden rounded-lg border border-stone-200 sm:grid-cols-5 dark:border-stone-800">
+      <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
         <div
           v-for="status in statuses"
           :key="status"
-          class="border-stone-200 px-3 py-3 dark:border-stone-800 [&:nth-child(n+3)]:border-t [&:nth-child(even)]:border-l sm:[&:nth-child(n+3)]:border-t-0 sm:[&:not(:first-child)]:border-l"
+          class="rounded-lg border px-3 py-3"
+          :class="pipelineClasses[status]"
         >
-          <p class="text-[11px] font-medium text-stone-500 dark:text-stone-400">{{ statusLabels[status] }}</p>
+          <p class="text-[11px] font-medium opacity-80">{{ statusLabels[status] }}</p>
           <p class="mt-1 text-xl font-extrabold tabular-nums">{{ props.stats.byStatus[status] }}</p>
         </div>
       </div>
