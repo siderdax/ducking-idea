@@ -75,6 +75,12 @@
 - **수정**: `ChatComposer`로 prompt와 footer 전송 버튼을 캡슐화하고, `UChatMessages`의 `#content`/`#footer` 슬롯으로 메시지와 prompt를 구성. assistant는 outline + avatar, user는 soft. reasoning은 `UChatReasoning`, 도구 호출은 assistant 메시지 안에 `UChatTool`로 inline 표시.
 - **검증**: Playwright에서 전송 버튼이 textarea 아래(footer)에 있고 오른쪽에 정렬되는지 bounding box로 확인. 실제 에이전트 응답으로 reasoning/도구 이름/답변이 메시지 안에 순서대로 렌더링되는지 확인.
 
+## 노트 카드 태그 칩 색상
+
+- **요청**: 상태 배지가 아니라 노트 카드 안의 태그 칩(`#tag`)에 색상을 넣는다.
+- **수정**: 태그 이름 hash로 `primary`, `success`, `info`, `warning`, `error`, `neutral` 중 하나를 결정해 같은 태그는 항상 같은 색으로 표시한다.
+- **검증**: Vitest에서 태그 색상이 안정적이고 태그별로 달라지는 것을 확인.
+
 ## 검증
 
 ```text

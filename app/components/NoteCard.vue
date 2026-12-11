@@ -41,7 +41,7 @@ const domain = computed(() => domainOf(props.note.url))
         <UBadge
           v-for="tag in note.tags"
           :key="tag"
-          color="neutral"
+          :color="tagColor(tag)"
           variant="soft"
           size="xs"
         >
