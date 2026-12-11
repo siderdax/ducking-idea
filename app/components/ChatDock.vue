@@ -61,7 +61,14 @@ function onBackdropClick(event: MouseEvent) {
       </div>
 
       <div class="min-h-0 flex-1 p-4">
-        <ChatPanel :key="sessionKey" />
+        <ClientOnly>
+          <ChatPanel :key="sessionKey" />
+          <template #fallback>
+            <div class="flex h-full items-center justify-center">
+              <UIcon name="i-lucide-loader-circle" class="size-5 animate-spin text-primary" />
+            </div>
+          </template>
+        </ClientOnly>
       </div>
     </div>
   </dialog>
