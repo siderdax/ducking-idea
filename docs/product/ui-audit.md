@@ -75,11 +75,17 @@
 - **수정**: `ChatComposer`로 prompt와 footer 전송 버튼을 캡슐화하고, `UChatMessages`의 `#content`/`#footer` 슬롯으로 메시지와 prompt를 구성. assistant는 outline + avatar, user는 soft. reasoning은 `UChatReasoning`, 도구 호출은 assistant 메시지 안에 `UChatTool`로 inline 표시.
 - **검증**: Playwright에서 전송 버튼이 textarea 아래(footer)에 있고 오른쪽에 정렬되는지 bounding box로 확인. 실제 에이전트 응답으로 reasoning/도구 이름/답변이 메시지 안에 순서대로 렌더링되는지 확인.
 
-## 노트 카드 태그 칩 색상
+## 파이프라인/조립 카드 정리
 
-- **요청**: 상태 배지가 아니라 노트 카드 안의 태그 칩(`#tag`)에 색상을 넣는다.
-- **수정**: 태그 이름 hash로 `primary`, `success`, `info`, `warning`, `error`, `neutral` 중 하나를 결정해 같은 태그는 항상 같은 색으로 표시한다.
-- **검증**: Vitest에서 태그 색상이 안정적이고 태그별로 달라지는 것을 확인.
+- 파이프라인 카드의 상태별 컬러 dot을 제거하고, 5단계 스트립(라벨 + 카운트)으로 재구성.
+- 파이프라인 카드와 조립 카드에 `h-full`을 적용하고, 조립 카드 내용을 세로 중앙 정렬해 높이를 맞춤.
+- Playwright에서 두 카드의 높이가 같고 조립 카드 내용이 중앙에 오는 것을 확인.
+
+## 노트 카드 상태 칩 색상
+
+- **요청**: 노트 카드 상단의 작은 상태 칩을 상태별 고유 색상으로 표시한다. 태그 칩(`#tag`)은 중립 색으로 롤백.
+- **수정**: `STATUS_BADGE_CLASSES`로 씨앗 stone, 숙성 amber, 검증 sky, 제작 emerald, 보관 violet을 적용.
+- **검증**: Vitest에서 상태별 class가 모두 다른 것을 확인하고, Playwright에서 5개 칩의 computed color가 모두 다른 것을 확인.
 
 ## 검증
 

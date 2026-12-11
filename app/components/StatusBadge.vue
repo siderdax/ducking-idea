@@ -7,9 +7,10 @@ const { statusLabels } = useLabels()
 
 <template>
   <UBadge
-    :color="STATUS_COLORS[status]"
+    color="neutral"
     variant="soft"
     size="sm"
     :label="statusLabels[status]"
+    :class="STATUS_BADGE_CLASSES[status]"
   />
 </template>

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { domainOf, formatRelative, normalizeUrl, truncate, youtubeId } from '../../app/utils/format'
 import { contentToText, toChatMessages } from '../../app/utils/chat'
 import { agentApiUrl } from '../../app/utils/agent'
-import { tagColor } from '../../app/utils/constants'
+import { STATUS_BADGE_CLASSES } from '../../app/utils/constants'
 
 describe('format utils', () => {
   const now = new Date('2026-12-11T12:00:00.000Z')
@@ -36,15 +36,10 @@ describe('format utils', () => {
   })
 })
 
-describe('tag colors', () => {
-  it('returns a stable semantic color for a tag', () => {
-    expect(tagColor('게임')).toBe(tagColor('게임'))
-    expect(tagColor('게임')).toMatch(/^(primary|success|info|warning|error|neutral)$/)
-  })
-
-  it('varies colors across different tags', () => {
-    const colors = new Set(['게임', '앱', '소셜', '제품', '콘텐츠'].map(tagColor))
-    expect(colors.size).toBeGreaterThan(1)
+describe('status badge classes', () => {
+  it('gives every note status a distinct style', () => {
+    const classes = Object.values(STATUS_BADGE_CLASSES)
+    expect(new Set(classes).size).toBe(classes.length)
   })
 })
 

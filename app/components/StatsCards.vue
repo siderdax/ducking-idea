@@ -6,42 +6,31 @@ const { t } = useI18n()
 const { statusLabels } = useLabels()
 
 const statuses: NoteStatus[] = ['seed', 'incubating', 'validating', 'building', 'archived']
-
-const dotClasses: Record<NoteStatus, string> = {
-  seed: 'bg-stone-400',
-  incubating: 'bg-amber-500',
-  validating: 'bg-sky-500',
-  building: 'bg-emerald-500',
-  archived: 'bg-stone-500'
-}
 </script>
 
 <template>
-  <div class="grid gap-3 lg:grid-cols-[minmax(0,1fr)_15rem]">
-    <UCard :ui="{ body: 'p-4' }">
+  <div class="grid items-stretch gap-3 lg:grid-cols-[minmax(0,1fr)_15rem]">
+    <UCard class="h-full" :ui="{ body: 'p-4' }">
       <div class="flex items-center justify-between gap-2">
         <h2 class="text-sm font-extrabold">{{ t('dashboard.pipeline') }}</h2>
         <UIcon name="i-lucide-workflow" class="size-4 text-stone-400" />
       </div>
 
-      <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
+      <div class="mt-3 grid grid-cols-2 overflow-hidden rounded-lg border border-stone-200 sm:grid-cols-5 dark:border-stone-800">
         <div
           v-for="status in statuses"
           :key="status"
-          class="rounded-lg border border-stone-200 bg-stone-50/70 px-3 py-2 dark:border-stone-800 dark:bg-stone-900/40"
+          class="border-stone-200 px-3 py-3 dark:border-stone-800 [&:nth-child(n+3)]:border-t [&:nth-child(even)]:border-l sm:[&:nth-child(n+3)]:border-t-0 sm:[&:not(:first-child)]:border-l"
         >
-          <div class="flex items-center gap-1.5">
-            <span class="size-2 rounded-full" :class="dotClasses[status]" />
-            <span class="text-xs text-stone-500 dark:text-stone-400">{{ statusLabels[status] }}</span>
-          </div>
-          <p class="mt-1 text-xl font-extrabold">{{ props.stats.byStatus[status] }}</p>
+          <p class="text-[11px] font-medium text-stone-500 dark:text-stone-400">{{ statusLabels[status] }}</p>
+          <p class="mt-1 text-xl font-extrabold tabular-nums">{{ props.stats.byStatus[status] }}</p>
         </div>
       </div>
     </UCard>
 
     <UCard
-      class="border-emerald-200/70 bg-emerald-50/60 dark:border-emerald-900/60 dark:bg-emerald-950/20"
-      :ui="{ body: 'p-4' }"
+      class="h-full border-emerald-200/70 bg-emerald-50/60 dark:border-emerald-900/60 dark:bg-emerald-950/20"
+      :ui="{ body: 'flex h-full items-center p-4' }"
     >
       <div class="flex items-center gap-3">
         <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-900/30">
