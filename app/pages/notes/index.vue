@@ -1,14 +1,20 @@
 <script setup lang="ts">
-import type { Note, NoteFilters, NoteStatus, TagCount } from '~~/shared/types'
+import { NOTE_STATUSES, type Note, type NoteFilters, type NoteStatus, type TagCount } from '~~/shared/types'
 
 const { t } = useI18n()
 const { statusOptions, sortOptions } = useLabels()
 const route = useRoute()
 const { openCapture } = useQuickCapture()
 
+function statusFromQuery(value: unknown): NoteStatus | 'all' {
+  return typeof value === 'string' && NOTE_STATUSES.includes(value as NoteStatus)
+    ? value as NoteStatus
+    : 'all'
+}
+
 const filters = reactive({
   q: String(route.query.q ?? ''),
-  status: 'all' as NoteStatus | 'all',
+  status: statusFromQuery(route.query.status),
   tag: 'all',
   favorite: '' as '' | 'true' | 'false',
   sort: 'updated_desc' as NonNullable<NoteFilters['sort']>
@@ -24,6 +30,10 @@ const queryParams = computed(() => ({
 
 watch(() => route.query.q, (value) => {
   filters.q = String(value ?? '')
+})
+
+watch(() => route.query.status, (value) => {
+  filters.status = statusFromQuery(value)
 })
 
 const { data, refresh, pending } = await useFetch<{ notes: Note[]; total: number }>('/api/notes', {

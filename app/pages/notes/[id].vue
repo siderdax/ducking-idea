@@ -239,7 +239,7 @@ async function remove() {
               size="sm"
               @click="preview = !preview"
             />
-            <span class="text-xs text-stone-500 dark:text-stone-400">
+            <span class="text-xs text-stone-500 dark:text-stone-400" data-testid="note-save-state">
               {{ dirty ? t('note.dirty') : t('note.saved') }}
             </span>
             <span class="ml-auto text-xs text-stone-400">{{ t('note.createdAt', { date: formatDate(note.createdAt, locale) }) }}</span>

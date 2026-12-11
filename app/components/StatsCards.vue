@@ -7,6 +7,14 @@ const { statusLabels } = useLabels()
 
 const statuses: NoteStatus[] = ['seed', 'incubating', 'validating', 'building', 'archived']
 
+const STATUS_IMAGES: Record<NoteStatus, string> = {
+  seed: '/brand/pipeline-seed-local.png',
+  incubating: '/brand/pipeline-incubating-local.png',
+  validating: '/brand/pipeline-validating-local.png',
+  building: '/brand/pipeline-building-local.png',
+  archived: '/brand/pipeline-archived-local.png'
+}
+
 const pipelineClasses: Record<NoteStatus, string> = {
   seed: 'border-stone-200 bg-stone-100/60 text-stone-600 dark:border-stone-700 dark:bg-stone-800/50 dark:text-stone-300',
   incubating: 'border-amber-200 bg-amber-50/70 text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/20 dark:text-amber-300',
@@ -25,15 +33,26 @@ const pipelineClasses: Record<NoteStatus, string> = {
       </div>
 
       <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
-        <div
+        <NuxtLink
           v-for="status in statuses"
           :key="status"
-          class="rounded-lg border px-3 py-3"
+          :to="{ path: '/notes', query: { status } }"
+          class="group relative overflow-hidden rounded-lg border px-3 py-3 transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary/40"
           :class="pipelineClasses[status]"
+          :data-testid="`pipeline-status-${status}`"
         >
-          <p class="text-[11px] font-medium opacity-80">{{ statusLabels[status] }}</p>
-          <p class="mt-1 text-xl font-extrabold tabular-nums">{{ props.stats.byStatus[status] }}</p>
-        </div>
+          <img
+            :src="STATUS_IMAGES[status]"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            class="pointer-events-none absolute -bottom-6 -right-8 size-20 select-none opacity-20 transition-opacity duration-200 group-hover:opacity-30 dark:opacity-20"
+          >
+          <div class="relative z-10">
+            <p class="text-[11px] font-medium opacity-80">{{ statusLabels[status] }}</p>
+            <p class="mt-1 text-xl font-extrabold tabular-nums">{{ props.stats.byStatus[status] }}</p>
+          </div>
+        </NuxtLink>
       </div>
     </UCard>
 

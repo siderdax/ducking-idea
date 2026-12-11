@@ -23,7 +23,7 @@ test.describe('노트', () => {
     const updatedBody = `${title} updated`
     await page.getByTestId('note-body').fill(updatedBody)
     await page.getByTestId('note-save').click()
-    await expect(page.getByText('저장됨', { exact: true })).toBeVisible()
+    await expect(page.getByTestId('note-save-state')).toHaveText('저장됨')
 
     await page.getByTestId('note-back').click()
     await page.getByTestId('notes-search').fill(updatedBody)
@@ -88,6 +88,20 @@ test.describe('노트', () => {
     await page.getByTestId('quick-capture-save').click()
     await expect(page).toHaveURL(/\/notes\//)
     await expect(page.getByTestId('note-attachment')).toHaveCount(1)
+  })
+
+  test('대시보드 파이프라인에서 상태를 클릭하면 노트가 필터링된다', async ({ page }) => {
+    const seedTitle = uniqueTitle('파이프라인 씨앗')
+    const buildingTitle = uniqueTitle('파이프라인 제작')
+    await createNoteViaApi(page, { title: seedTitle, body: '씨앗', status: 'seed' })
+    await createNoteViaApi(page, { title: buildingTitle, body: '제작', status: 'building' })
+
+    await gotoHydrated(page, '/')
+    await page.getByTestId('pipeline-status-building').click()
+
+    await expect(page).toHaveURL(/\/notes\?status=building/)
+    await expect(page.getByRole('heading', { name: buildingTitle })).toBeVisible()
+    await expect(page.getByRole('heading', { name: seedTitle })).not.toBeVisible()
   })
 
   test('노트에 사진을 첨부하고 삭제한다', async ({ page }) => {
