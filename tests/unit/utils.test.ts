@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { domainOf, formatRelative, normalizeUrl, truncate, youtubeId } from '../../app/utils/format'
 import { contentToText, toChatMessages } from '../../app/utils/chat'
+import { agentApiUrl } from '../../app/utils/agent'
 
 describe('format utils', () => {
   const now = new Date('2026-12-11T12:00:00.000Z')
@@ -27,6 +28,10 @@ describe('format utils', () => {
   it('truncates long text', () => {
     expect(truncate('a'.repeat(200), 10)).toBe('aaaaaaaaaa…')
     expect(truncate('  hello   world  ')).toBe('hello world')
+  })
+
+  it('builds an absolute agent API URL', () => {
+    expect(agentApiUrl('https://note.steelcup.net')).toBe('https://note.steelcup.net/api/agent')
   })
 })
 

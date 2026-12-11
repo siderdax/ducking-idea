@@ -12,8 +12,12 @@ const input = ref('')
 const errorText = ref('')
 const agentOnline = ref(true)
 
+const apiUrl = import.meta.client
+  ? agentApiUrl(window.location.origin)
+  : '/api/agent'
+
 const stream = useStream({
-  apiUrl: '/api/agent',
+  apiUrl,
   assistantId: 'idea_agent',
   threadId,
   onThreadId: (id) => {
@@ -209,6 +213,7 @@ watch(promptSeq, () => {
       :placeholder="t('chat.placeholder')"
       icon="i-lucide-sparkles"
       class="mt-3"
+      :ui="{ body: 'ps-9' }"
       data-testid="chat-prompt"
       @submit="onSubmit"
     >
