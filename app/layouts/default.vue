@@ -1,5 +1,7 @@
 <script setup lang="ts">
 const sidebarOpen = useState('sidebar-open', () => false)
+const { t } = useI18n()
+const { openCapture } = useQuickCapture()
 </script>
 
 <template>
@@ -26,6 +28,16 @@ const sidebarOpen = useState('sidebar-open', () => false)
     </div>
 
     <ChatDock />
+    <UButton
+      icon="i-lucide-plus"
+      size="lg"
+      square
+      color="primary"
+      class="fixed bottom-20 right-6 z-40 rounded-full shadow-lg"
+      :aria-label="t('common.newIdea')"
+      data-testid="quick-capture-fab"
+      @click="openCapture"
+    />
     <QuickCaptureModal />
   </div>
 </template>

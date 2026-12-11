@@ -10,7 +10,7 @@ test.describe('노트', () => {
     const title = uniqueTitle('E2E 노트')
     await gotoHydrated(page, '/')
 
-    await page.getByTestId('topbar-quick-capture').click()
+    await page.getByTestId('quick-capture-fab').click()
     await expect(page.getByTestId('quick-capture-body')).toBeVisible()
     await page.getByTestId('quick-capture-body').fill(`${title}\n빠른 캡처로 만든 본문`)
     await page.getByTestId('quick-capture-url').fill('https://example.com/idea')
@@ -41,7 +41,7 @@ test.describe('노트', () => {
   test('즐겨찾기 필터가 동작한다', async ({ page }) => {
     const title = uniqueTitle('즐겨찾기 노트')
     await gotoHydrated(page, '/')
-    await page.getByTestId('topbar-quick-capture').click()
+    await page.getByTestId('quick-capture-fab').click()
     await page.getByTestId('quick-capture-body').fill(`${title}\n즐겨찾기`)
     await page.getByTestId('quick-capture-save').click()
     await expect(page).toHaveURL(/\/notes\//)
@@ -59,13 +59,35 @@ test.describe('노트', () => {
     const secondTitle = uniqueTitle('두 번째 노트')
     const secondBody = `${secondTitle}\n두 번째 본문`
 
-    await page.getByTestId('topbar-quick-capture').click()
+    await page.getByTestId('quick-capture-fab').click()
     await page.getByTestId('quick-capture-body').fill(secondBody)
     await page.getByTestId('quick-capture-save').click()
 
     await expect(page).toHaveURL(/\/notes\/[0-9a-f-]+/)
     await expect(page.getByTestId('note-title-display')).toHaveText(secondTitle)
     await expect(page.getByTestId('note-body')).toHaveValue(secondBody)
+  })
+
+  test('빠른 캡처에서 사진을 첨부한다', async ({ page }) => {
+    const title = uniqueTitle('빠른 사진 노트')
+    await gotoHydrated(page, '/')
+    await page.getByTestId('quick-capture-fab').click()
+    await page.getByTestId('quick-capture-body').fill(`${title}\n빠른 캡처 사진`)
+
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAFElEQVR4nGP8n2LEAANMDEgANwcAUOsBnYZdQR0AAAAASUVORK5CYII=',
+      'base64'
+    )
+    await page.getByTestId('quick-capture-photo-input').setInputFiles({
+      name: 'photo.png',
+      mimeType: 'image/png',
+      buffer: png
+    })
+    await expect(page.getByTestId('quick-capture-photo')).toHaveCount(1)
+
+    await page.getByTestId('quick-capture-save').click()
+    await expect(page).toHaveURL(/\/notes\//)
+    await expect(page.getByTestId('note-attachment')).toHaveCount(1)
   })
 
   test('노트에 사진을 첨부하고 삭제한다', async ({ page }) => {

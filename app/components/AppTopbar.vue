@@ -1,7 +1,6 @@
 <script setup lang="ts">
 const { t } = useI18n()
 const route = useRoute()
-const { openCapture } = useQuickCapture()
 const { openChat } = useChatPanel()
 const sidebarOpen = useState('sidebar-open', () => false)
 const search = ref('')
@@ -67,20 +66,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           class="w-full max-w-xs"
           data-testid="global-search"
           @keydown.enter.prevent="submitSearch"
-        />
-        <UButton
-          class="hidden sm:inline-flex"
-          icon="i-lucide-plus"
-          :label="t('common.newIdea')"
-          data-testid="topbar-quick-capture"
-          @click="openCapture"
-        />
-        <UButton
-          class="sm:hidden"
-          icon="i-lucide-plus"
-          square
-          :aria-label="t('common.newIdea')"
-          @click="openCapture"
         />
         <UButton
           icon="i-lucide-sparkles"

@@ -9,6 +9,11 @@ test.describe('모바일', () => {
     await gotoHydrated(page, '/')
 
     await expect(page.getByTestId('mobile-menu')).toBeVisible()
+    await expect(page.getByTestId('quick-capture-fab')).toBeVisible()
+    const plusBox = await page.getByTestId('quick-capture-fab').boundingBox()
+    const chatBox = await page.getByTestId('chat-fab').boundingBox()
+    expect(plusBox!.y).toBeLessThan(chatBox!.y)
+
     await page.getByTestId('mobile-menu').click()
     await expect(page.getByTestId('mobile-quick-capture')).toBeVisible()
     await page.getByTestId('mobile-quick-capture').click()

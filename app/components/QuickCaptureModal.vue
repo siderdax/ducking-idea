@@ -5,6 +5,15 @@ const { t } = useI18n()
 const { open } = useQuickCapture()
 const toast = useToast()
 const fileInput = ref<HTMLInputElement | null>(null)
+const photoInput = ref<HTMLInputElement | null>(null)
+
+const MAX_PHOTOS = 6
+
+type PendingPhoto = {
+  id: string
+  file: File
+  url: string
+}
 
 const state = reactive({
   body: '',
@@ -12,17 +21,65 @@ const state = reactive({
   url: ''
 })
 
+const pendingPhotos = ref<PendingPhoto[]>([])
 const saving = ref(false)
 const ocrLoading = ref(false)
 const ocrMessage = ref('')
 
+function clearPendingPhotos() {
+  for (const photo of pendingPhotos.value) {
+    URL.revokeObjectURL(photo.url)
+  }
+  pendingPhotos.value = []
+}
+
 watch(open, (value) => {
-  if (!value) return
+  if (!value) {
+    clearPendingPhotos()
+    return
+  }
+
   state.body = ''
   state.tags = []
   state.url = ''
   ocrMessage.value = ''
+  clearPendingPhotos()
 })
+
+onBeforeUnmount(clearPendingPhotos)
+
+function addPhotos(event: Event) {
+  const input = event.target as HTMLInputElement
+  const files = Array.from(input.files ?? []).filter(file => file.type.startsWith('image/'))
+  const room = MAX_PHOTOS - pendingPhotos.value.length
+
+  if (room <= 0) {
+    toast.add({ title: t('capture.photoLimit'), color: 'warning', icon: 'i-lucide-image' })
+    input.value = ''
+    return
+  }
+
+  for (const file of files.slice(0, room)) {
+    pendingPhotos.value.push({
+      id: crypto.randomUUID(),
+      file,
+      url: URL.createObjectURL(file)
+    })
+  }
+
+  if (files.length > room) {
+    toast.add({ title: t('capture.photoLimit'), color: 'warning', icon: 'i-lucide-image' })
+  }
+
+  input.value = ''
+}
+
+function removePendingPhoto(id: string) {
+  const index = pendingPhotos.value.findIndex(photo => photo.id === id)
+  if (index === -1) return
+  URL.revokeObjectURL(pendingPhotos.value[index]!.url)
+  pendingPhotos.value.splice(index, 1)
+}
 
 async function save() {
   if (!state.body.trim()) {
@@ -40,7 +97,34 @@ async function save() {
         url: normalizeUrl(state.url)
       }
     })
-    toast.add({ title: t('toast.saved'), color: 'success', icon: 'i-lucide-check' })
+
+    let uploadFailures = 0
+    for (const photo of pendingPhotos.value) {
+      try {
+        const blob = await fileToResizedBlob(photo.file)
+        const formData = new FormData()
+        formData.append('file', blob, 'photo.jpg')
+        await $fetch(`/api/notes/${note.id}/attachments`, {
+          method: 'POST',
+          body: formData
+        })
+      } catch {
+        uploadFailures += 1
+      }
+    }
+
+    clearPendingPhotos()
+
+    if (uploadFailures) {
+      toast.add({
+        title: t('capture.photoUploadPartial'),
+        color: 'warning',
+        icon: 'i-lucide-circle-alert'
+      })
+    } else {
+      toast.add({ title: t('toast.saved'), color: 'success', icon: 'i-lucide-check' })
+    }
+
     open.value = false
     await navigateTo(`/notes/${note.id}`)
   } catch (error) {
@@ -84,7 +168,7 @@ async function onFileChange(event: Event) {
     v-model:open="open"
     :title="t('capture.title')"
     :description="t('capture.description')"
-    :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-2xl' }"
+    :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-2xl max-h-[90dvh] overflow-y-auto' }"
   >
     <template #content>
       <UCard :ui="{ body: 'p-4 sm:p-6' }">
@@ -118,6 +202,50 @@ async function onFileChange(event: Event) {
 
           <UFormField :label="t('capture.tags')">
             <TagInput v-model="state.tags" class="w-full" />
+          </UFormField>
+
+          <UFormField :label="t('capture.photos')">
+            <div class="flex flex-wrap items-center gap-2">
+              <UButton
+                type="button"
+                color="neutral"
+                variant="subtle"
+                icon="i-lucide-image-plus"
+                :label="t('capture.addPhotos')"
+                data-testid="quick-capture-photo-add"
+                @click="photoInput?.click()"
+              />
+              <span class="text-xs text-stone-500 dark:text-stone-400">{{ t('capture.photoHint') }}</span>
+            </div>
+            <input
+              ref="photoInput"
+              type="file"
+              accept="image/*"
+              multiple
+              class="hidden"
+              data-testid="quick-capture-photo-input"
+              @change="addPhotos"
+            >
+            <div v-if="pendingPhotos.length" class="mt-2 grid grid-cols-3 gap-2">
+              <div
+                v-for="photo in pendingPhotos"
+                :key="photo.id"
+                class="relative overflow-hidden rounded-lg border border-stone-200 dark:border-stone-700"
+                data-testid="quick-capture-photo"
+              >
+                <img :src="photo.url" alt="" class="aspect-square w-full object-cover">
+                <UButton
+                  icon="i-lucide-x"
+                  color="error"
+                  variant="solid"
+                  size="xs"
+                  square
+                  class="absolute right-1 top-1"
+                  :aria-label="t('capture.removePhoto')"
+                  @click="removePendingPhoto(photo.id)"
+                />
+              </div>
+            </div>
           </UFormField>
 
           <div class="flex flex-wrap items-center gap-2">
