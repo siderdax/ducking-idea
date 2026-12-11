@@ -6,7 +6,7 @@
   "nav": {
     "dashboard": "대시보드",
     "notes": "노트",
-    "assemblies": "조립실",
+    "assemblies": "어셈블실",
     "agent": "에이전트"
   },
   "common": {
@@ -50,8 +50,8 @@
     "viewAll": "전체",
     "resurface": "오늘의 재발견",
     "resurfaceEmpty": "노트가 쌓이면 표시됩니다.",
-    "assemblies": "조립실",
-    "assemblyEmpty": "노트를 조립해보세요.",
+    "assemblies": "어셈블실",
+    "assemblyEmpty": "노트를 어셈블해보세요.",
     "noNotes": "노트 없음",
     "noNotesDescription": "첫 아이디어를 적어보세요.",
     "firstIdea": "첫 아이디어",
@@ -60,7 +60,7 @@
       "total": "전체",
       "seed": "씨앗",
       "incubating": "숙성",
-      "assemblies": "조립"
+      "assemblies": "어셈블"
     }
   },
   "notes": {
@@ -102,7 +102,7 @@
     "removeLink": "해제",
     "backlinks": "백링크",
     "related": "관련",
-    "assemble": "조립",
+    "assemble": "어셈블",
     "deleteTitle": "노트 삭제",
     "deleteDescription": "연결도 삭제됩니다.",
     "deleteConfirm": "삭제할까요?",
@@ -124,13 +124,13 @@
     "bodyRequired": "메모를 입력하세요."
   },
   "assemblies": {
-    "title": "조립실",
+    "title": "어셈블실",
     "subtitle": "노트 → 브리프",
-    "new": "새 조립",
-    "emptyTitle": "조립 없음",
+    "new": "새 어셈블",
+    "emptyTitle": "어셈블 없음",
     "emptyDescription": "노트를 묶어 브리프를 만드세요.",
-    "first": "첫 조립",
-    "createTitle": "새 조립",
+    "first": "첫 어셈블",
+    "createTitle": "새 어셈블",
     "createDescription": "이름을 정하세요.",
     "name": "이름",
     "namePlaceholder": "예: 던전 + 소셜",
@@ -141,7 +141,7 @@
     "createFailed": "생성 실패"
   },
   "assembly": {
-    "back": "조립실",
+    "back": "어셈블실",
     "agent": "에이전트 검토",
     "brief": "제품 브리프",
     "template": "템플릿",
@@ -154,7 +154,7 @@
     "tipTitle": "에이전트 팁",
     "tip": "브리프가 비어도 노트로 초안을 만듭니다.",
     "askAgent": "검토 요청",
-    "deleteTitle": "조립 삭제",
+    "deleteTitle": "어셈블 삭제",
     "deleteDescription": "브리프와 연결이 삭제됩니다.",
     "deleteConfirm": "삭제할까요?",
     "error": "불러오기 실패",
@@ -171,7 +171,7 @@
     "newChat": "새 대화",
     "offlineTitle": "에이전트 오프라인",
     "offlineDescription": "에이전트 서버를 시작하세요.",
-    "emptyTitle": "무엇을 조립할까요?",
+    "emptyTitle": "무엇을 어셈블할까요?",
     "emptyDescription": "노트를 검색하고 조합합니다.",
     "suggestion1": "최근 노트 요약·연결",
     "suggestion2": "게임 아이디어 2~3개 조합",

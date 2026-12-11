@@ -89,9 +89,9 @@ const agentPrompt = computed(() => {
   }
 
   return [
-    '다음 조립을 검토하고 제품 계획을 더 구체화해줘.',
+    '다음 어셈블을 검토하고 제품 계획을 더 구체화해줘.',
     '',
-    `조립: ${assembly.value.title}`,
+    `어셈블: ${assembly.value.title}`,
     `요약: ${assembly.value.summary}`,
     '',
     '현재 브리프:',

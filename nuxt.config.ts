@@ -50,7 +50,7 @@ export default defineNuxtConfig({
       meta: [
         {
           name: 'description',
-          content: '떠오른 아이디어를 빠르게 저장하고, 에이전트와 함께 제품으로 조립하는 개인용 아이디어 노트.'
+          content: '떠오른 아이디어를 빠르게 저장하고, 에이전트와 함께 제품으로 어셈블하는 개인용 아이디어 노트.'
         },
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' }
       ],

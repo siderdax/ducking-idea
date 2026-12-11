@@ -171,7 +171,7 @@ const getStats = tool(
   },
   {
     name: 'get_stats',
-    description: '사용자의 노트/조립/태그/링크 통계를 가져온다.',
+    description: '사용자의 노트/어셈블/태그/링크 통계를 가져온다.',
     schema: z.object({})
   }
 )
@@ -209,7 +209,7 @@ const createAssembly = tool(
   },
   {
     name: 'create_assembly',
-    description: '여러 노트를 하나의 제품 조립(assembly)으로 묶고 브리프를 저장한다.',
+    description: '여러 노트를 하나의 제품 어셈블(assembly)으로 묶고 브리프를 저장한다.',
     schema: z.object({
       title: z.string().min(1).max(200),
       summary: z.string().max(5000).optional().default(''),
@@ -223,12 +223,12 @@ const createAssembly = tool(
 const getAssembly = tool(
   async (input, config) => {
     const assembly = getAgentRepository().getAssembly(input.id, userIdFrom(config))
-    if (!assembly) throw new Error('조립을 찾을 수 없습니다.')
+    if (!assembly) throw new Error('어셈블을 찾을 수 없습니다.')
     return json(assembly)
   },
   {
     name: 'get_assembly',
-    description: '조립 ID로 브리프와 포함된 노트를 가져온다.',
+    description: '어셈블 ID로 브리프와 포함된 노트를 가져온다.',
     schema: z.object({ id: z.string() })
   }
 )
@@ -239,7 +239,7 @@ const listAssemblies = tool(
   },
   {
     name: 'list_assemblies',
-    description: '사용자의 조립 목록을 가져온다.',
+    description: '사용자의 어셈블 목록을 가져온다.',
     schema: z.object({})
   }
 )
@@ -247,12 +247,12 @@ const listAssemblies = tool(
 const addNoteToAssembly = tool(
   async (input, config) => {
     const ok = getAgentRepository().addNoteToAssembly(input.assemblyId, input.noteId, userIdFrom(config))
-    if (!ok) throw new Error('조립에 노트를 추가할 수 없습니다.')
+    if (!ok) throw new Error('어셈블에 노트를 추가할 수 없습니다.')
     return json({ ok: true })
   },
   {
     name: 'add_note_to_assembly',
-    description: '기존 조립에 노트를 추가한다.',
+    description: '기존 어셈블에 노트를 추가한다.',
     schema: z.object({
       assemblyId: z.string(),
       noteId: z.string()

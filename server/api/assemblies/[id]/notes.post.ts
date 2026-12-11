@@ -2,7 +2,7 @@ import { assemblyNoteSchema } from '~~/shared/schemas'
 
 export default defineEventHandler(async (event) => {
   const id = getRouterParam(event, 'id')
-  if (!id) throw createError({ statusCode: 400, statusMessage: '조립 ID가 필요합니다.' })
+  if (!id) throw createError({ statusCode: 400, statusMessage: '어셈블 ID가 필요합니다.' })
 
   const parsed = assemblyNoteSchema.safeParse(await readBody(event))
   if (!parsed.success) {

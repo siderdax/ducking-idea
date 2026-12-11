@@ -2,7 +2,7 @@ import { updateAssemblySchema } from '~~/shared/schemas'
 
 export default defineEventHandler(async (event) => {
   const id = getRouterParam(event, 'id')
-  if (!id) throw createError({ statusCode: 400, statusMessage: '조립 ID가 필요합니다.' })
+  if (!id) throw createError({ statusCode: 400, statusMessage: '어셈블 ID가 필요합니다.' })
 
   const parsed = updateAssemblySchema.safeParse(await readBody(event))
   if (!parsed.success) {
@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
 
   try {
     const assembly = useRepository().updateAssembly(id, parsed.data, getUserId(event))
-    if (!assembly) throw createError({ statusCode: 404, statusMessage: '조립을 찾을 수 없습니다.' })
+    if (!assembly) throw createError({ statusCode: 404, statusMessage: '어셈블을 찾을 수 없습니다.' })
     return assembly
   } catch (error) {
     if (error && typeof error === 'object' && 'statusCode' in error) throw error

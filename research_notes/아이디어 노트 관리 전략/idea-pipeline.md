@@ -132,7 +132,7 @@
 - "Idea graveyard"라는 named practice의 canonical source는 찾지 못했다. Jessica Abel의 sunsetting/idea bankruptcy 개념을 운영 방식으로 번역한 것이다.
 - Kill criteria의 실제 hit rate나 최적 threshold에 대한 연구는 찾지 못했다. 위 수치는 illustrative example이며, domain별로 조정해야 한다.
 
-## 4. 여러 작은 아이디어를 하나의 일관된 제품으로 조립하기: idea portfolio management, adjacent ideas
+## 4. 여러 작은 아이디어를 하나의 일관된 제품으로 어셈블하기: idea portfolio management, adjacent ideas
 
 ### Takeaway
 솔로에게 맞는 포트폴리오는 "one main bet + 1-2 small bets"이다. 아이디어를 합치는 기준은 기술적 유사성이 아니라 "같은 사용자, 같은 job, 같은 유통 채널, 같은 데이터"다. 합친 제품은 하나의 core promise와 하나의 critical flow로 설명되어야 하며, 그렇지 않으면 합치지 말아야 한다.
@@ -160,7 +160,7 @@
   5. 하나의 onboarding path, 하나의 pricing model.
   6. 합쳤을 때 support burden이 줄거나 같다.
   하나라도 크게 어긋나면 separate product로 둔다.
-- **조립 패턴:**
+- **어셈블 패턴:**
   1. 한 문장 promise를 쓴다: "For [user] who [job], [product] does [outcome] without [pain]."
   2. 그 promise를 end-to-end로 전달하는 **one critical flow**를 정의한다.
   3. Adjacent ideas를 v1 feature / v2 roadmap / satellite content / separate product로 분류한다.

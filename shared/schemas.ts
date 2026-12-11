@@ -38,7 +38,7 @@ export const linkNoteSchema = z.object({
 })
 
 export const createAssemblySchema = z.object({
-  title: z.string().trim().min(1, '조립 이름을 입력하세요.').max(200),
+  title: z.string().trim().min(1, '어셈블 이름을 입력하세요.').max(200),
   summary: z.string().max(5000).optional().default(''),
   brief: z.string().max(50000).optional().default(''),
   status: assemblyStatusSchema.optional().default('draft'),

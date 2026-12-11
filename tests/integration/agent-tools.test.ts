@@ -66,7 +66,7 @@ describe('idea_agent integration', () => {
     const result = await agent.invoke(
       {
         messages: [
-          { role: 'user', content: '내 아이디어를 조합해 조립을 만들어줘.' }
+          { role: 'user', content: '내 아이디어를 조합해 어셈블을 만들어줘.' }
         ]
       },
       {
@@ -77,7 +77,7 @@ describe('idea_agent integration', () => {
       }
     )
 
-    expect(JSON.stringify(result.messages)).toContain('조립을 만들었습니다')
+    expect(JSON.stringify(result.messages)).toContain('어셈블을 만들었습니다')
 
     const db = new DatabaseSync(dbPath)
     migrate(db)

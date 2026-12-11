@@ -147,7 +147,7 @@ describe('stats', () => {
     repo.createNote({ title: 'B', status: 'building' })
     const c = repo.createNote({ title: 'C', status: 'building' })
     repo.addLink(c.id, a.id)
-    repo.createAssembly({ title: '조립', noteIds: [c.id] })
+    repo.createAssembly({ title: '어셈블', noteIds: [c.id] })
 
     const stats = repo.getStats()
     expect(stats.totalNotes).toBe(3)
@@ -198,7 +198,7 @@ describe('assemblies', () => {
 
   it('ignores unknown note ids when creating an assembly', () => {
     const a = repo.createNote({ title: 'A' })
-    const assembly = repo.createAssembly({ title: '조립', noteIds: [a.id, 'missing'] })
+    const assembly = repo.createAssembly({ title: '어셈블', noteIds: [a.id, 'missing'] })
     expect(assembly.notes.map(n => n.id)).toEqual([a.id])
   })
 })
@@ -208,7 +208,7 @@ describe('export', () => {
     const a = repo.createNote({ title: 'A' })
     const b = repo.createNote({ title: 'B' })
     repo.addLink(a.id, b.id)
-    repo.createAssembly({ title: '조립', noteIds: [a.id] })
+    repo.createAssembly({ title: '어셈블', noteIds: [a.id] })
 
     const data = repo.exportData()
     expect(data.notes).toHaveLength(2)
@@ -262,7 +262,7 @@ describe('users and user scoping', () => {
 
   it('scopes assemblies by user', () => {
     const a = repo.createNote({ title: 'A' }, 'user-a')
-    const assembly = repo.createAssembly({ title: '조립', noteIds: [a.id] }, 'user-a')
+    const assembly = repo.createAssembly({ title: '어셈블', noteIds: [a.id] }, 'user-a')
 
     expect(repo.listAssemblies('user-a')).toHaveLength(1)
     expect(repo.listAssemblies('user-b')).toHaveLength(0)

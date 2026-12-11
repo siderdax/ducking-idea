@@ -60,7 +60,7 @@ function assertStatus(status: string): asserts status is NoteStatus {
 }
 
 function assertAssemblyStatus(status: string): asserts status is AssemblyStatus {
-  if (!ASSEMBLY_STATUSES.includes(status as AssemblyStatus)) throw new Error(`알 수 없는 조립 상태: ${status}`)
+  if (!ASSEMBLY_STATUSES.includes(status as AssemblyStatus)) throw new Error(`알 수 없는 어셈블 상태: ${status}`)
 }
 
 function normalizeTags(tags: string[] | undefined) {

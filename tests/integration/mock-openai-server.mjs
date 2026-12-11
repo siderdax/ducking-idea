@@ -133,7 +133,7 @@ async function handle(req, res) {
     }
 
     sendJson(res, 200, completion(
-      { role: 'assistant', content: '조립을 만들었습니다. Mock Assembly' },
+      { role: 'assistant', content: '어셈블을 만들었습니다. Mock Assembly' },
       'stop',
       model
     ))

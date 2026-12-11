@@ -58,7 +58,7 @@ Zettelkasten의 힘은 수집(collection)이 아니라 연결(connection)에 있
 - 의도적 충돌 기법은 노트 앱 UI로 직접 매핑할 수 있다. (1) 매트릭스: 행=사용자의 노트/테마, 열=무작위 자극·다른 노트·제약. (2) SCAMPER 버튼: 대체·결합·적응·수정·다른 용도·제거·역전. (3) 병치 캔버스(juxtaposition canvas): 서로 다른 노트를 나란히 놓고 보기. (4) 제약 패널(constraint panel): 청중·시간·형식·비목표(non-goals).
 - 링크 제안은 "관련 있음"만 제시해서는 부족하다. 링크 유형(뒷받침 supports, 반박 contradicts, 확장 extends, 예시 exemplifies, 유추 analogizes)을 함께 제안하고, 사용자가 why 문장을 쓰도록 유도해야 한다. 설명 없는 자동 링크(auto-link)는 Zettelkasten 원칙에 위배된다.
 - 충돌은 양쪽이 모두 사용자에게 의미 있을 때 생산적이다. 한쪽은 사용자의 코퍼스에서, 다른 쪽은 먼 도메인에서 오는 것이 좋다. AI가 만든 두 추상 개념을 충돌시키는 것보다, 사용자의 실제 노트와 낯선 자극을 충돌시키는 것이 접지력(grounding)이 높다.
-- 구조 노트(structure note)는 사실상 초기 형태의 조립 워크스페이스(assembly workspace)다. 여러 노트를 하나의 논증·글·브리프로 조립하는 장치이며, 앱은 이 과정을 명시적인 "brief builder"로 만들 수 있다.
+- 구조 노트(structure note)는 사실상 초기 형태의 어셈블 워크스페이스(assembly workspace)다. 여러 노트를 하나의 논증·글·브리프로 어셈블하는 장치이며, 앱은 이 과정을 명시적인 "brief builder"로 만들 수 있다.
 - Zettelkasten 전통의 "개인적·사적 도구" 규범은 단순한 기능이 아니라 설계 제약이다. AI가 노트를 읽고 쓰는 순간, 이 사적 공간의 경계가 흔들린다.
 
 ### Gaps
@@ -148,10 +148,10 @@ Embedding 기반 관련 노트 제안과 chat-with-notes RAG는 검색·요약·
 - Brief builder: 문제(problem), 통찰(insight), 개념(concept), 근거(evidence), 리스크(risks) 섹션. 각 주장에 소스 노트 ID를 인용하고, 근거가 없는 부분은 "unsupported"로 표시한다.
 - Collision log: 시도했던 조합과 기각한 조합을 기록한다. 취향(taste)을 축적하고 같은 실험을 반복하지 않게 한다.
 - "Enough" affordance: N개 이상 생성하지 않도록 멈춤 신호를 제공한다. 아이디어 과잉(idea sprawl)은 선택을 마비시킨다.
-- 노트를 보드에 끌어올 때 "왜 이 노트인가"를 한 줄로 묻는다. 이는 조립 수준의 링크 컨텍스트다.
+- 노트를 보드에 끌어올 때 "왜 이 노트인가"를 한 줄로 묻는다. 이는 어셈블 수준의 링크 컨텍스트다.
 
 **D. Chatbot prompt design**
-- 모드 분리: Librarian(검색·요약·인용), Connector(노트 간 연결·긴장 제안), Provocateur(강제 충돌·유추), Critic(모순·공백·약한 근거), Editor(선택한 노트로 브리프 조립).
+- 모드 분리: Librarian(검색·요약·인용), Connector(노트 간 연결·긴장 제안), Provocateur(강제 충돌·유추), Critic(모순·공백·약한 근거), Editor(선택한 노트로 브리프 어셈블).
 - 프롬프트 패턴 예시:
   1. "다음 5개 노트 중 생산적인 긴장(productive tension)이 있는 두 개를 골라라. 긴장을 한 문장으로 설명하고, 그 긴장을 해소하는 개념을 제안하라. 노트 ID를 인용하라."
   2. "요약하지 마라. 이 노트들이 공유하는 가정 하나와, 그 가정에 도전하는 노트 하나를 찾아라."

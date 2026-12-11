@@ -15,9 +15,9 @@
 - **노트 관리**: 검색, 상태/태그/즐겨찾기 필터, 정렬, 카드/리스트 보기
 - **연결과 발견**: 노트 간 연결, 백링크, 태그 기반 관련 노트, "오늘의 재발견"(무작위 재노출)
 - **아이디어 파이프라인**: 씨앗 → 숙성 중 → 검증 중 → 제작 중 → 보관
-- **조립실**: 여러 노트를 하나의 제품 브리프로 묶고, 문제/대상/핵심 루프/차별점/리스크/다음 단계 작성
+- **어셈블실**: 여러 노트를 하나의 제품 브리프로 묶고, 문제/대상/핵심 루프/차별점/리스크/다음 단계 작성
 - **플로팅 에이전트**: 모든 페이지에서 플로팅 버튼으로 채팅 팝업을 열고, 페이지 이동에도 대화 상태 유지
-- **에이전트**: LangGraph + Deep Agents 기반 챗봇이 사용자의 노트를 검색·연결·조립
+- **에이전트**: LangGraph + Deep Agents 기반 챗봇이 사용자의 노트를 검색·연결·어셈블
 - **모바일 OCR**: 종이 메모를 촬영해 텍스트 추출 → 사용자가 확인 후 저장
 - **URL/YouTube**: 링크 저장, 도메인 카드/YouTube 임베드 미리보기
 - **소셜 로그인**: GitHub/Google OAuth, 사용자별 노트 분리
@@ -55,7 +55,7 @@ Nuxt 앱 :3000
           ▼
 LangGraph Agent Server :2024
    ├─ idea_agent (Deep Agents)
-   ├─ 노트/조립 도구 (userId 스코프)
+   ├─ 노트/어셈블 도구 (userId 스코프)
    └─ 같은 SQLite 볼륨
 ```
 
@@ -143,9 +143,9 @@ E2E는 별도 SQLite DB(`.data/e2e.db`)와 테스트 전용 로그인(`/api/auth
 
 현재 검증 상태:
 - Vitest: 36개 통과 + 실제 모델 테스트 1개(기본 skip)
-  - mock OpenAI 서버로 `idea_agent` 실행 → `search_notes` → `create_assembly` → SQLite 조립/노트 확인
+  - mock OpenAI 서버로 `idea_agent` 실행 → `search_notes` → `create_assembly` → SQLite 어셈블/노트 확인
   - `RUN_REAL_AGENT=1`로 실제 `DeepSeek-V4.1-Flash-1017` 모델의 `search_notes` 호출 확인 (통과)
-- Playwright: 13개 통과 (인증, 노트 CRUD/검색/연결, 상세 페이지 새 노트 이동, 조립, 모바일, 플로팅 채팅/전송 버튼, mock vision OCR, 테마/언어 전환)
+- Playwright: 13개 통과 (인증, 노트 CRUD/검색/연결, 상세 페이지 새 노트 이동, 어셈블, 모바일, 플로팅 채팅/전송 버튼, mock vision OCR, 테마/언어 전환)
 - `pnpm build` 통과
 - LangGraph 서버 `/ok` 및 `idea_agent` 그래프 등록 확인
 - Docker Compose app + agent healthy, `/api/health` → `{"ok":true,"agent":true}`
@@ -178,7 +178,7 @@ research_notes/      리서치 원본 노트
 
 - [x] Nuxt UI 기반 UI, 나눔고딕/제트브레인즈 모노
 - [x] 노트 CRUD, 태그, 검색/필터, 즐겨찾기, 연결/백링크
-- [x] 조립실(제품 브리프)
+- [x] 어셈블실(제품 브리프)
 - [x] GitHub/Google 소셜 로그인, 사용자별 데이터 분리
 - [x] LangGraph/Deep Agents 에이전트 + `@langchain/vue` 채팅
 - [x] 모바일 OCR 진입점, URL/YouTube 저장
@@ -188,12 +188,12 @@ research_notes/      리서치 원본 노트
 - [x] Docker Compose (app + agent)
 - [ ] 에이전트 서브에이전트/그래프 하네스 확장
 - [ ] 임베딩 기반 관련 노트 추천, 세맨틱 검색
-- [ ] 조립 브리프에서 작업 항목/일정으로 내보내기
+- [ ] 어셈블 브리프에서 작업 항목/일정으로 내보내기
 - [ ] Postgres/LangGraph checkpointer로 다중 인스턴스 지원
 
 ## 알려진 한계
 
-- LangGraph `dev` 서버는 스레드를 메모리에 보관하므로 재시작 시 대화 스레드가 사라질 수 있다. 노트/조립은 SQLite에 남는다.
+- LangGraph `dev` 서버는 스레드를 메모리에 보관하므로 재시작 시 대화 스레드가 사라질 수 있다. 노트/어셈블은 SQLite에 남는다.
 - SQLite는 단일 노드용이다. 팀/다중 인스턴스 확장 시 Postgres로 이전한다.
 - OCR은 비전 모델과 API 키가 필요하다. 키가 없으면 503을 반환하고 UI에 안내한다.
 - OAuth 제공자별 callback URL을 정확히 등록해야 한다.

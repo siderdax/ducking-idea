@@ -1,15 +1,15 @@
 import { expect, test } from '@playwright/test'
 import { createNoteViaApi, gotoHydrated, loginAs, uniqueTitle } from './helpers'
 
-test.describe('조립실', () => {
+test.describe('어셈블실', () => {
   test.beforeEach(async ({ page }) => {
     await loginAs(page)
   })
 
-  test('조립을 만들고 노트를 추가하고 브리프를 저장한다', async ({ page }) => {
-    const noteTitle = uniqueTitle('조립 노트')
-    const note = await createNoteViaApi(page, { title: noteTitle, body: '조립에 들어갈 아이디어' })
-    const assemblyTitle = uniqueTitle('E2E 조립')
+  test('어셈블을 만들고 노트를 추가하고 브리프를 저장한다', async ({ page }) => {
+    const noteTitle = uniqueTitle('어셈블 노트')
+    const note = await createNoteViaApi(page, { title: noteTitle, body: '어셈블에 들어갈 아이디어' })
+    const assemblyTitle = uniqueTitle('E2E 어셈블')
 
     await gotoHydrated(page, '/assemblies')
     await page.getByTestId('assembly-new').click()
@@ -30,6 +30,6 @@ test.describe('조립실', () => {
 
     await page.getByTestId('assembly-agent').click()
     await expect(page.getByTestId('chat-dock')).toBeVisible()
-    await expect(page.getByTestId('chat-prompt')).toHaveValue(/E2E 조립/)
+    await expect(page.getByTestId('chat-prompt')).toHaveValue(/E2E 어셈블/)
   })
 })
