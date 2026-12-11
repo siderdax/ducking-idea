@@ -27,4 +27,20 @@ test.describe('에이전트 플로팅 채팅', () => {
     await expect(page.getByTestId('chat-dock')).toBeVisible()
     await expect(page.getByTestId('chat-prompt')).toHaveValue('임시 메시지')
   })
+
+  test('메시지 전송 버튼이 입력을 비우고 오류 상태를 표시한다', async ({ page }) => {
+    await gotoHydrated(page, '/')
+    await page.getByTestId('chat-fab').click()
+    await expect(page.getByTestId('chat-dock')).toBeVisible()
+
+    const submit = page.getByTestId('chat-submit')
+    await expect(submit).toBeDisabled()
+
+    await page.getByTestId('chat-prompt').fill('테스트 메시지')
+    await expect(submit).toBeEnabled()
+    await submit.click()
+
+    await expect(page.getByTestId('chat-prompt')).toHaveValue('')
+    await expect(page.getByTestId('chat-error')).toBeVisible()
+  })
 })

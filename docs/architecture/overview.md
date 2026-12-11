@@ -78,6 +78,8 @@ UI에서는 제목·유형 입력을 노출하지 않는다. 제목은 본문 �
 - 사용자 스코프: 브라우저가 `stream.submit(..., { config: { configurable: { userId } } })`로 로그인 사용자 ID를 전달하고, 각 도구가 `config.configurable.userId`를 읽어 repository를 호출한다.
 - 프론트엔드: `@langchain/vue`의 `useStream({ apiUrl: '/api/agent', assistantId: 'idea_agent' })`. AI SDK는 사용하지 않는다.
 - UI는 별도 `/chat` 페이지가 아니라 전역 플로팅 채팅(`ChatDock`)이다. 레이아웃에 한 번 마운트해 페이지 이동에도 `useStream` 상태와 입력이 유지된다. `useChatPanel`이 열기/닫기/새 대화/프롬프트 전달을 관리한다.
+- 채팅 UI는 `UChatMessages`, `UChatReasoning`, `UChatTool`, `UChatPrompt`, `UChatPromptSubmit`을 사용한다. 전송 버튼은 입력이 비어 있으면 disabled, 오류 상태에서는 reload를 제공한다.
+- `/api/agent` 프록시는 요청 전에 Agent Server `/ok`를 확인하고, 오프라인이면 503을 반환한다.
 - Nuxt UI의 `UChatMessages`/`UChatPrompt`는 AI SDK 전용이 아니라 `messages`/`status` prop 기반이므로, LangChain 메시지를 `{ id, role, parts }`로 매핑해 사용한다.
 - 로컬 `langgraph dev` 서버는 스레드를 메모리에 보관한다. 컨테이너 재시작 시 대화 스레드가 사라질 수 있다. 노트/조립 데이터는 SQLite에 남는다.
 

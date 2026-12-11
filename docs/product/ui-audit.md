@@ -72,12 +72,13 @@
 ## 검증
 
 ```text
-Playwright: 12 passed
+Playwright: 13 passed
 - 인증/로그아웃/사용자 분리
 - 노트 CRUD/검색/즐겨찾기/연결
 - 조립 생성/노트 추가/브리프
 - 모바일 메뉴/빠른 캡처/OCR 진입점
-- 채팅 오프라인 상태
+- 플로팅 채팅 열기/페이지 이동 후 입력 유지
+- 메시지 전송 버튼 disabled → 전송 → 오류 표시
 - mock vision OCR
 - 테마/언어 전환
 ```

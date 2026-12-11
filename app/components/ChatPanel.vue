@@ -27,11 +27,22 @@ const stream = useStream({
 })
 
 const chatMessages = computed(() => toChatMessages(
-  stream.messages.value as unknown as Array<{ id?: string; type?: string; content?: unknown }>
+  stream.messages.value as unknown as Array<{
+    id?: string
+    type?: string
+    content?: unknown
+    additional_kwargs?: Record<string, unknown>
+    response_metadata?: Record<string, unknown>
+  }>
 ))
 
+const toolCalls = computed(() => stream.toolCalls.value)
+
+const hasError = computed(() => Boolean(stream.error.value || errorText.value))
+const errorDescription = computed(() => errorText.value || errorMessage(stream.error.value))
+
 const status = computed<'ready' | 'submitted' | 'streaming' | 'error'>(() => {
-  if (stream.error.value || errorText.value) return 'error'
+  if (hasError.value) return 'error'
   return stream.isLoading.value ? 'streaming' : 'ready'
 })
 
@@ -41,22 +52,41 @@ const suggestions = computed(() => [
   t('chat.suggestion3')
 ])
 
-function onSubmit() {
-  const text = input.value.trim()
-  if (!text) return
-
-  if (!user.value?.id) {
-    toast.add({ title: t('toast.loginRequired'), color: 'error' })
-    return
-  }
-
+function submit(text: string) {
+  if (!text || !user.value?.id) return
   errorText.value = ''
   agentOnline.value = true
   stream.submit(
     { messages: [{ type: 'human', content: text }] },
     { config: { configurable: { userId: user.value.id } } }
   )
+}
+
+function onSubmit() {
+  const text = input.value.trim()
+  if (!text) return
+  if (status.value === 'submitted' || status.value === 'streaming') return
+
+  if (!user.value?.id) {
+    toast.add({ title: t('toast.loginRequired'), color: 'error' })
+    return
+  }
+
+  if (!agentOnline.value) {
+    errorText.value = t('chat.offlineTitle')
+    input.value = ''
+    return
+  }
+
+  submit(text)
   input.value = ''
+}
+
+function retryLast() {
+  const lastUser = [...chatMessages.value].reverse().find(message => message.role === 'user')
+  const text = lastUser?.parts.find(part => part.type === 'text')?.text
+  if (!text || !user.value?.id) return
+  submit(text)
 }
 
 function useSuggestion(text: string) {
@@ -112,12 +142,21 @@ watch(promptSeq, () => {
         :messages="chatMessages"
         :status="status"
         :user="{ side: 'right', variant: 'soft' }"
+        :assistant="{ icon: 'i-lucide-sparkles' }"
+        auto-scroll
         class="h-full p-4"
         data-testid="chat-messages"
       >
         <template #part="{ part, message }">
+          <UChatReasoning
+            v-if="part.type === 'reasoning'"
+            :text="part.text"
+            :streaming="status === 'streaming'"
+          >
+            <MarkdownPreview :value="part.text" />
+          </UChatReasoning>
           <MarkdownPreview
-            v-if="message.role === 'assistant' && part.type === 'text'"
+            v-else-if="message.role === 'assistant' && part.type === 'text'"
             :value="part.text"
           />
           <span v-else-if="part.type === 'text'">{{ part.text }}</span>
@@ -125,7 +164,7 @@ watch(promptSeq, () => {
       </UChatMessages>
 
       <div v-else class="flex h-full flex-col items-center justify-center px-6 py-10 text-center">
-        <img src="/brand/app-icon.png" alt="" class="size-16 rounded-2xl shadow-sm">
+        <img src="/brand/app-icon-dark.png" alt="" class="size-16 rounded-2xl shadow-sm">
         <h2 class="mt-4 text-lg font-extrabold">{{ t('chat.emptyTitle') }}</h2>
         <p class="mt-1 max-w-md text-sm leading-6 text-stone-500 dark:text-stone-400">
           {{ t('chat.emptyDescription') }}
@@ -144,25 +183,42 @@ watch(promptSeq, () => {
       </div>
     </div>
 
+    <div v-if="toolCalls.length" class="mt-2 space-y-1">
+      <UChatTool
+        v-for="tool in toolCalls"
+        :key="tool.id"
+        :text="tool.name"
+        :streaming="status === 'streaming'"
+      />
+    </div>
+
     <UAlert
-      v-if="errorText"
+      v-if="hasError"
       class="mt-2"
+      data-testid="chat-error"
       color="error"
       variant="subtle"
       icon="i-lucide-circle-alert"
       :title="t('chat.error')"
-      :description="t('chat.errorDescription')"
+      :description="errorDescription"
     />
 
     <UChatPrompt
       v-model="input"
       :status="status"
       :placeholder="t('chat.placeholder')"
+      icon="i-lucide-sparkles"
       class="mt-3"
       data-testid="chat-prompt"
       @submit="onSubmit"
     >
-      <UChatPromptSubmit :status="status" @stop="stream.stop()" />
+      <UChatPromptSubmit
+        :status="status"
+        :disabled="!input.trim() && status !== 'error'"
+        data-testid="chat-submit"
+        @stop="stream.stop()"
+        @reload="retryLast"
+      />
     </UChatPrompt>
   </div>
 </template>

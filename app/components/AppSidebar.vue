@@ -36,7 +36,7 @@ async function logout() {
 <template>
   <div class="flex h-full flex-col gap-4 overflow-y-auto p-4">
     <NuxtLink to="/" class="flex items-center gap-2.5 px-1" @click="emit('navigate')">
-      <img src="/brand/app-icon.png" alt="" class="size-9 shrink-0 rounded-lg shadow-sm">
+      <img src="/brand/app-icon-dark.png" alt="" class="size-9 shrink-0 rounded-lg shadow-sm">
       <div class="min-w-0">
         <p class="truncate text-base font-extrabold leading-tight">{{ t('app.name') }}</p>
         <p class="truncate text-[11px] text-stone-500 dark:text-stone-400">{{ t('app.tagline') }}</p>

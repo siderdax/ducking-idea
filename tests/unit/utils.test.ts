@@ -50,4 +50,20 @@ describe('chat utils', () => {
       { id: '2', role: 'assistant', parts: [{ type: 'text', text: '반가워요' }] }
     ])
   })
+
+  it('maps reasoning content before the answer', () => {
+    const messages = toChatMessages([
+      {
+        id: '1',
+        type: 'ai',
+        content: 'answer',
+        additional_kwargs: { reasoning_content: 'think' }
+      }
+    ])
+
+    expect(messages[0]?.parts).toEqual([
+      { type: 'reasoning', text: 'think' },
+      { type: 'text', text: 'answer' }
+    ])
+  })
 })
