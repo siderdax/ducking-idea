@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { createNoteViaApi, gotoHydrated, loginAs, uniqueTitle, waitForHydration } from './helpers'
+import { createNoteViaApi, gotoHydrated, loginAs, openQuickCapture, uniqueTitle, waitForHydration } from './helpers'
 
 test.describe('노트', () => {
   test.beforeEach(async ({ page }) => {
@@ -10,7 +10,7 @@ test.describe('노트', () => {
     const title = uniqueTitle('E2E 노트')
     await gotoHydrated(page, '/')
 
-    await page.getByTestId('quick-capture-fab').click()
+    await openQuickCapture(page)
     await expect(page.getByTestId('quick-capture-body')).toBeVisible()
     await page.getByTestId('quick-capture-body').fill(`${title}\n빠른 캡처로 만든 본문`)
     await page.getByTestId('quick-capture-url').fill('https://example.com/idea')
@@ -41,7 +41,7 @@ test.describe('노트', () => {
   test('즐겨찾기 필터가 동작한다', async ({ page }) => {
     const title = uniqueTitle('즐겨찾기 노트')
     await gotoHydrated(page, '/')
-    await page.getByTestId('quick-capture-fab').click()
+    await openQuickCapture(page)
     await page.getByTestId('quick-capture-body').fill(`${title}\n즐겨찾기`)
     await page.getByTestId('quick-capture-save').click()
     await expect(page).toHaveURL(/\/notes\//)
@@ -59,7 +59,7 @@ test.describe('노트', () => {
     const secondTitle = uniqueTitle('두 번째 노트')
     const secondBody = `${secondTitle}\n두 번째 본문`
 
-    await page.getByTestId('quick-capture-fab').click()
+    await openQuickCapture(page)
     await page.getByTestId('quick-capture-body').fill(secondBody)
     await page.getByTestId('quick-capture-save').click()
 
@@ -71,7 +71,7 @@ test.describe('노트', () => {
   test('빠른 캡처에서 사진을 첨부한다', async ({ page }) => {
     const title = uniqueTitle('빠른 사진 노트')
     await gotoHydrated(page, '/')
-    await page.getByTestId('quick-capture-fab').click()
+    await openQuickCapture(page)
     await page.getByTestId('quick-capture-body').fill(`${title}\n빠른 캡처 사진`)
 
     const png = Buffer.from(

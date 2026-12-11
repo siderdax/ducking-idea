@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const { t } = useI18n()
-const { open, sessionKey, openChat, closeChat } = useChatPanel()
+const { open, sessionKey, closeChat } = useChatPanel()
 const dialogRef = ref<HTMLDialogElement | null>(null)
 
 watch(open, async (value) => {
@@ -23,18 +23,6 @@ function onBackdropClick(event: MouseEvent) {
 </script>
 
 <template>
-  <UButton
-    icon="i-lucide-sparkles"
-    size="lg"
-    square
-    color="primary"
-    class="fixed bottom-6 right-6 z-40 rounded-full shadow-lg"
-    :aria-label="t('chat.title')"
-    aria-haspopup="dialog"
-    data-testid="chat-fab"
-    @click="openChat()"
-  />
-
   <dialog
     ref="dialogRef"
     class="chat-dock m-0 h-dvh max-h-dvh w-full max-w-4xl overflow-hidden border-l border-stone-200 bg-white p-0 text-stone-900 shadow-2xl open:flex open:flex-col dark:border-stone-800 dark:bg-stone-900 dark:text-stone-100"

@@ -24,6 +24,20 @@ export function uniqueTitle(prefix: string) {
   return `${prefix} ${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
 }
 
+export async function openFloatingMenu(page: Page) {
+  await page.getByTestId('floating-actions-toggle').hover()
+}
+
+export async function openQuickCapture(page: Page) {
+  await openFloatingMenu(page)
+  await page.getByTestId('quick-capture-fab').click()
+}
+
+export async function openChat(page: Page) {
+  await openFloatingMenu(page)
+  await page.getByTestId('chat-fab').click()
+}
+
 export async function createNoteViaApi(page: Page, data: Record<string, unknown>) {
   const response = await page.request.post('/api/notes', { data })
   if (!response.ok()) {

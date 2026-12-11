@@ -29,6 +29,7 @@
     "back": "Back",
     "close": "Close",
     "open": "Open",
+    "quickActions": "Quick actions",
     "logout": "Sign out"
   },
   "auth": {

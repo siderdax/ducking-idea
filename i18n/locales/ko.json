@@ -29,6 +29,7 @@
     "back": "뒤로",
     "close": "닫기",
     "open": "열기",
+    "quickActions": "빠른 메뉴",
     "logout": "로그아웃"
   },
   "auth": {

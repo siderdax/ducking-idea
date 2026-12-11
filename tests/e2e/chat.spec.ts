@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { gotoHydrated, loginAs } from './helpers'
+import { gotoHydrated, loginAs, openChat } from './helpers'
 
 test.describe('에이전트 플로팅 채팅', () => {
   test.beforeEach(async ({ page }) => {
@@ -8,7 +8,7 @@ test.describe('에이전트 플로팅 채팅', () => {
 
   test('모든 페이지에서 플로팅 버튼으로 채팅을 열고 상태를 유지한다', async ({ page }) => {
     await gotoHydrated(page, '/')
-    await page.getByTestId('chat-fab').click()
+    await openChat(page)
 
     await expect(page.getByTestId('chat-dock')).toBeVisible()
     await expect(page.getByText('아이디어 에이전트')).toBeVisible()
@@ -22,7 +22,7 @@ test.describe('에이전트 플로팅 채팅', () => {
 
     await page.getByRole('link', { name: '노트', exact: true }).click()
     await expect(page).toHaveURL(/\/notes/)
-    await page.getByTestId('chat-fab').click()
+    await openChat(page)
 
     await expect(page.getByTestId('chat-dock')).toBeVisible()
     await expect(page.getByTestId('chat-prompt')).toHaveValue('임시 메시지')
@@ -30,7 +30,7 @@ test.describe('에이전트 플로팅 채팅', () => {
 
   test('메시지 전송 버튼이 입력을 비우고 오류 상태를 표시한다', async ({ page }) => {
     await gotoHydrated(page, '/')
-    await page.getByTestId('chat-fab').click()
+    await openChat(page)
     await expect(page.getByTestId('chat-dock')).toBeVisible()
 
     const submit = page.getByTestId('chat-submit')

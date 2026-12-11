@@ -87,6 +87,14 @@
 - **수정**: `STATUS_BADGE_CLASSES`로 씨앗 stone, 숙성 amber, 검증 sky, 제작 emerald, 보관 violet을 적용.
 - **검증**: Vitest에서 상태별 class가 모두 다른 것을 확인하고, Playwright에서 5개 칩의 computed color가 모두 다른 것을 확인.
 
+## 플로팅 퀵 액션
+
+- 플로팅 버튼을 하나의 오리 아이콘으로 통합. hover/tap 시 12시 방향으로 `+`(새 아이디어)가 가장 가까이, 에이전트 채팅이 그 위에 살짝 왼쪽으로 펼쳐짐.
+- spring easing과 stagger로 튀어나오는 느낌. 열린 상태에서는 메인 아이콘이 X로 바뀜.
+- 상단바의 새 아이디어 버튼은 제거하고, 사이드바 버튼은 유지.
+- 키보드 Tab/Escape, 바깥 클릭 닫기, `prefers-reduced-motion` 대응.
+- 검증: 모바일 E2E에서 `chat` 액션 y < `+` 액션 y < 메인 버튼 y 확인.
+
 ## 노트 사진 첨부
 
 - 노트 상세에 사진 카드 추가. 파일 선택 → 클라이언트에서 최대 1600px JPEG로 리사이즈 → multipart 업로드 → 썸네일 그리드 표시/삭제.
