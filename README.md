@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/brand/readme-banner.png" alt="Ducking Idea — 떠오른 생각, 지금 적어두세요." width="100%">
+  <img src="public/brand/readme-banner-v2.png" alt="Ducking Idea" width="100%">
 </p>
 
 # Ducking Idea
