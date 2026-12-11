@@ -38,6 +38,14 @@ test.describe('에이전트 플로팅 채팅', () => {
 
     await page.getByTestId('chat-prompt').fill('테스트 메시지')
     await expect(submit).toBeEnabled()
+
+    const promptBox = await page.getByTestId('chat-prompt').boundingBox()
+    const submitBox = await submit.boundingBox()
+    expect(promptBox).not.toBeNull()
+    expect(submitBox).not.toBeNull()
+    expect(submitBox!.y).toBeGreaterThan(promptBox!.y + promptBox!.height)
+    expect(submitBox!.x).toBeGreaterThan(promptBox!.x + promptBox!.width / 2)
+
     await submit.click()
 
     await expect(page.getByTestId('chat-prompt')).toHaveValue('')

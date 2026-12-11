@@ -36,7 +36,7 @@
 | 테스트 | Vitest (단위), Playwright (E2E) |
 | 운영 | Docker Compose (app + agent) |
 
-AI SDK는 사용하지 않는다. 챗 UI는 `@langchain/vue`의 `useStream`으로 LangGraph Agent Server에 연결하고, Nuxt UI의 `UChatMessages`/`UChatPrompt`에 LangChain 메시지를 매핑한다.
+AI SDK는 사용하지 않는다. 챗 UI는 `@langchain/vue`의 `useStream`으로 LangGraph Agent Server에 연결하고, Nuxt UI의 `UChatMessages`/`UChatPrompt`/`UChatReasoning`/`UChatTool`/`UChatShimmer`에 LangChain 메시지를 매핑한다.
 
 ## 아키텍처
 
@@ -138,7 +138,7 @@ pnpm build           # 프로덕션 빌드
 E2E는 별도 SQLite DB(`.data/e2e.db`)와 테스트 전용 로그인(`/api/auth/test`, `AUTH_TEST_MODE=1`)을 사용한다. 프로덕션에서는 테스트 로그인을 켜지 않는다.
 
 현재 검증 상태:
-- Vitest: 31개 통과 + 실제 모델 테스트 1개(기본 skip)
+- Vitest: 35개 통과 + 실제 모델 테스트 1개(기본 skip)
   - mock OpenAI 서버로 `idea_agent` 실행 → `search_notes` → `create_assembly` → SQLite 조립/노트 확인
   - `RUN_REAL_AGENT=1`로 실제 `DeepSeek-V4.1-Flash-1017` 모델의 `search_notes` 호출 확인 (통과)
 - Playwright: 13개 통과 (인증, 노트 CRUD/검색/연결, 상세 페이지 새 노트 이동, 조립, 모바일, 플로팅 채팅/전송 버튼, mock vision OCR, 테마/언어 전환)

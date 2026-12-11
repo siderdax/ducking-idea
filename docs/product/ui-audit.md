@@ -69,6 +69,12 @@
 - **수정**: 고정 `key`를 제거하고 `id` 변경 시 `refresh()` 호출. 조립 상세에도 동일 적용.
 - **검증**: E2E `상세 페이지에서 새 아이디어를 추가하면 새 상세로 이동한다` 통과.
 
+## 채팅 레이아웃 정리
+
+- **문제**: `UChatPromptSubmit`이 `UChatPrompt` 기본 슬롯으로 들어가 입력 영역(body) 안에 렌더링되고, 메시지 카드와 prompt가 분리되어 Nuxt UI chat 템플릿과 달랐음.
+- **수정**: `ChatComposer`로 prompt와 footer 전송 버튼을 캡슐화하고, `UChatMessages`의 `#content`/`#footer` 슬롯으로 메시지와 prompt를 구성. assistant는 outline + avatar, user는 soft. reasoning은 `UChatReasoning`, 도구 호출만 있는 중간 턴은 숨김.
+- **검증**: Playwright에서 전송 버튼이 textarea 아래(footer)에 있고 오른쪽에 정렬되는지 bounding box로 확인. 실제 에이전트 응답으로 reasoning/답변 렌더링 확인.
+
 ## 검증
 
 ```text
@@ -78,7 +84,7 @@ Playwright: 13 passed
 - 조립 생성/노트 추가/브리프
 - 모바일 메뉴/빠른 캡처/OCR 진입점
 - 플로팅 채팅 열기/페이지 이동 후 입력 유지
-- 메시지 전송 버튼 disabled → 전송 → 오류 표시
+- 메시지 전송 버튼 disabled → 전송 → 오류 표시, footer 위치 확인
 - mock vision OCR
 - 테마/언어 전환
 ```

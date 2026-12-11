@@ -78,7 +78,10 @@ UI에서는 제목·유형 입력을 노출하지 않는다. 제목은 본문 �
 - 사용자 스코프: 브라우저가 `stream.submit(..., { config: { configurable: { userId } } })`로 로그인 사용자 ID를 전달하고, 각 도구가 `config.configurable.userId`를 읽어 repository를 호출한다.
 - 프론트엔드: `@langchain/vue`의 `useStream({ apiUrl: '/api/agent', assistantId: 'idea_agent' })`. AI SDK는 사용하지 않는다.
 - UI는 별도 `/chat` 페이지가 아니라 전역 플로팅 채팅(`ChatDock`)이다. 레이아웃에 한 번 마운트해 페이지 이동에도 `useStream` 상태와 입력이 유지된다. `useChatPanel`이 열기/닫기/새 대화/프롬프트 전달을 관리한다.
-- 채팅 UI는 `UChatMessages`, `UChatReasoning`, `UChatTool`, `UChatPrompt`, `UChatPromptSubmit`을 사용한다. 전송 버튼은 입력이 비어 있으면 disabled, 오류 상태에서는 reload를 제공한다.
+- 채팅 UI는 `UChatMessages`, `UChatReasoning`, `UChatTool`, `UChatPrompt`, `UChatPromptSubmit`, `UChatShimmer`을 사용한다. `ChatComposer`가 prompt와 footer 전송 버튼을 캡슐화한다.
+- 메시지는 `UChatMessages`의 `#content` 슬롯에서 렌더링하고, prompt는 `#footer` 슬롯에 두어 메시지 목록 하단에 고정한다. 전송 버튼은 `UChatPrompt`의 `#footer` 슬롯에 두어 입력 영역과 분리한다.
+- 도구 호출만 있는 중간 assistant 턴은 숨기고 최종 답변만 표시한다. reasoning 콘텐츠 블록은 `UChatReasoning`으로 접이식 표시한다.
+- 전송 버튼은 입력이 비어 있으면 disabled, 오류 상태에서는 reload를 제공한다.
 - `/api/agent` 프록시는 요청 전에 Agent Server `/ok`를 확인하고, 오프라인이면 503을 반환한다.
 - Nuxt UI의 `UChatMessages`/`UChatPrompt`는 AI SDK 전용이 아니라 `messages`/`status` prop 기반이므로, LangChain 메시지를 `{ id, role, parts }`로 매핑해 사용한다.
 - 로컬 `langgraph dev` 서버는 스레드를 메모리에 보관한다. 컨테이너 재시작 시 대화 스레드가 사라질 수 있다. 노트/조립 데이터는 SQLite에 남는다.
@@ -107,7 +110,7 @@ UI에서는 제목·유형 입력을 노출하지 않는다. 제목은 본문 �
 
 ## 테스트
 
-- 단위: Vitest — repository(사용자 스코프 포함), 포맷/URL/채팅 매핑 유틸, Zod 부분 수정 스키마.
+- 단위: Vitest — repository(사용자 스코프 포함), 포맷/URL/채팅 매핑 유틸(추론/도구 턴 포함), Zod 부분 수정 스키마.
 - 통합: mock OpenAI 호환 서버를 띄우고 `idea_agent`를 직접 실행한다. `configurable.userId`를 전달해 `search_notes` → `create_assembly` 도구가 실제로 호출되는지, SQLite에 조립과 2개 노트가 저장되는지 검증한다.
 - 실제 모델: `RUN_REAL_AGENT=1 pnpm test:real-agent`로 Steelcup vLLM 모델의 `search_notes` 호출을 검증한다(기본은 skip).
 - E2E: Playwright — 인증/로그아웃/사용자 분리, 노트 CRUD/검색/즐겨찾기/연결, 조립 생성/노트 추가/브리프/에이전트 이동, 모바일 메뉴/OCR 진입점, 채팅 오프라인 상태, mock vision `/api/ocr`, 테마/언어 전환.

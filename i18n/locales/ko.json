@@ -177,6 +177,10 @@
     "suggestion2": "게임 아이디어 2~3개 조합",
     "suggestion3": "제품 브리프 초안",
     "placeholder": "아이디어 조합 요청",
+    "thinking": "생각 중...",
+    "copy": "복사",
+    "copied": "복사했습니다",
+    "copyFailed": "복사 실패",
     "error": "에이전트 오류",
     "errorDescription": "서버/모델 설정 확인",
     "loginRequired": "로그인 필요"

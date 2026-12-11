@@ -71,4 +71,68 @@ describe('chat utils', () => {
       { type: 'text', text: 'answer' }
     ])
   })
+
+  it('maps reasoning content blocks from the model', () => {
+    const messages = toChatMessages([
+      {
+        id: '1',
+        type: 'ai',
+        content: [
+          { type: 'reasoning', reasoning: 'think' },
+          { type: 'text', text: 'answer' }
+        ]
+      }
+    ])
+
+    expect(messages[0]?.parts).toEqual([
+      { type: 'reasoning', text: 'think' },
+      { type: 'text', text: 'answer' }
+    ])
+  })
+
+  it('drops intermediate tool-call turns', () => {
+    const messages = toChatMessages([
+      { id: '1', type: 'human', content: '요약해줘' },
+      {
+        id: '2',
+        type: 'ai',
+        content: [
+          { type: 'reasoning', reasoning: 'search' },
+          { type: 'tool_call', id: 'call_1', name: 'search_notes', args: {} }
+        ]
+      },
+      { id: '3', type: 'tool', content: '{"notes":[]}' },
+      {
+        id: '4',
+        type: 'ai',
+        content: [
+          { type: 'reasoning', reasoning: 'report' },
+          { type: 'text', text: '노트가 없습니다.' }
+        ]
+      }
+    ])
+
+    expect(messages).toEqual([
+      { id: '1', role: 'user', parts: [{ type: 'text', text: '요약해줘' }] },
+      {
+        id: '4',
+        role: 'assistant',
+        parts: [
+          { type: 'reasoning', text: 'report' },
+          { type: 'text', text: '노트가 없습니다.' }
+        ]
+      }
+    ])
+  })
+
+  it('keeps an empty assistant turn while streaming', () => {
+    const messages = toChatMessages(
+      [{ id: '1', type: 'ai', content: '' }],
+      { keepEmptyAssistant: true }
+    )
+
+    expect(messages).toEqual([
+      { id: '1', role: 'assistant', parts: [] }
+    ])
+  })
 })

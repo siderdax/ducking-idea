@@ -177,6 +177,10 @@
     "suggestion2": "Combine 2-3 game ideas",
     "suggestion3": "Product brief draft",
     "placeholder": "Ask to combine",
+    "thinking": "Thinking...",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Copy failed",
     "error": "Agent error",
     "errorDescription": "Check server/model",
     "loginRequired": "Login required"
