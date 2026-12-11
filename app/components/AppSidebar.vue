@@ -5,7 +5,6 @@ const emit = defineEmits<{ navigate: [] }>()
 const { t } = useI18n()
 const route = useRoute()
 const { openCapture } = useQuickCapture()
-const { openChat } = useChatPanel()
 const colorMode = useColorMode()
 const { user, clear } = useUserSession()
 
@@ -65,15 +64,6 @@ async function logout() {
         <UIcon :name="item.icon" class="size-4" />
         {{ item.label }}
       </NuxtLink>
-      <UButton
-        icon="i-lucide-sparkles"
-        :label="t('nav.agent')"
-        color="neutral"
-        variant="ghost"
-        block
-        class="justify-start"
-        @click="openChat(); emit('navigate')"
-      />
     </nav>
 
     <div class="mt-auto space-y-2 border-t border-stone-200 pt-3 dark:border-stone-800">
