@@ -16,7 +16,7 @@
 
 ## 현재 구조 제약
 
-- 에이전트 모델은 Steelcup vLLM `DeepSeek-V4.1-Flash-1017` 기반의 텍스트 모델이다.
+- 에이전트 모델은 Steelcup vLLM `DeepSeek-V4.1-Flash-1214` 기반의 텍스트 모델이다.
 - OCR은 OpenAI-compatible vision 엔드포인트를 사용하지만, 영상/오디오를 직접 입력으로 받지는 않는다.
 - 에이전트 도구는 `agent/tools.ts`에 정의되어 있고, LangGraph가 노트/어셈블 SQLite 저장소와 연결한다.
 - YouTube Data API 키, Gemini API 키, 전사(transcription) 서비스는 현재 없다.

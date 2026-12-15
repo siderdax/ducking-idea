@@ -89,8 +89,8 @@ NUXT_OAUTH_GOOGLE_CLIENT_SECRET=
 
 OPENAI_API_KEY=<Steelcup vLLM 키>
 OPENAI_BASE_URL=http://192.168.50.29:8000/v1
-OPENAI_MODEL=DeepSeek-V4.1-Flash-1017
-OCR_MODEL=DeepSeek-V4.1-Flash-1017
+OPENAI_MODEL=DeepSeek-V4.1-Flash-1214
+OCR_MODEL=DeepSeek-V4.1-Flash-1214
 ```
 
 값을 채운 뒤:
@@ -140,14 +140,14 @@ docker compose up -d
 
 ### 모델 API 키 (채팅 에이전트 + OCR)
 
-현재 운영 환경은 Steelcup vLLM의 `DeepSeek-V4.1-Flash-1017`을 사용한다.
+현재 운영 환경은 Steelcup vLLM의 `DeepSeek-V4.1-Flash-1214`을 사용한다.
 
 1. 키를 발급/확인해 `.env`에 설정:
    ```env
    OPENAI_API_KEY=...
    OPENAI_BASE_URL=http://192.168.50.29:8000/v1
-   OPENAI_MODEL=DeepSeek-V4.1-Flash-1017
-   OCR_MODEL=DeepSeek-V4.1-Flash-1017
+   OPENAI_MODEL=DeepSeek-V4.1-Flash-1214
+   OCR_MODEL=DeepSeek-V4.1-Flash-1214
    ```
 2. OpenAI 호환 API(OpenRouter, 로컬 게이트웨이 등)를 쓰면 URL/모델명만 바꾼다.
 3. 앱과 에이전트 모두 같은 `OPENAI_API_KEY`를 사용한다. Compose가 앱에는 `NUXT_OPENAI_API_KEY`로 매핑한다.

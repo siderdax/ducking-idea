@@ -78,7 +78,7 @@ UI에서는 제목·유형 입력을 노출하지 않는다. 제목은 본문 �
 ## 에이전트
 
 - 그래프: `agent/graph.ts`의 `createDeepAgent({ model, tools, systemPrompt })`.
-- 모델: Steelcup vLLM `DeepSeek-V4.1-Flash-1017` (`OPENAI_BASE_URL=http://192.168.50.29:8000/v1`, `OPENAI_MODEL=DeepSeek-V4.1-Flash-1017`, 키는 `.env`). OpenAI 호환 API로 교체 가능.
+- 모델: Steelcup vLLM `DeepSeek-V4.1-Flash-1214` (`OPENAI_BASE_URL=http://192.168.50.29:8000/v1`, `OPENAI_MODEL=DeepSeek-V4.1-Flash-1214`, 키는 `.env`). OpenAI 호환 API로 교체 가능.
 - 도구: `search_notes`, `get_note`, `list_recent_notes`, `create_note`, `update_note`, `link_notes`, `list_tags`, `get_stats`, `resurface_ideas`, `create_assembly`, `get_assembly`, `list_assemblies`, `add_note_to_assembly`.
 - 사용자 스코프: 브라우저가 `stream.submit(..., { config: { configurable: { userId } } })`로 로그인 사용자 ID를 전달하고, 각 도구가 `config.configurable.userId`를 읽어 repository를 호출한다.
 - 프론트엔드: `@langchain/vue`의 `useStream({ apiUrl: '/api/agent', assistantId: 'idea_agent' })`. AI SDK는 사용하지 않는다.

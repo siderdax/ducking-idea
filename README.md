@@ -37,7 +37,7 @@
 | 인증 | `nuxt-auth-utils` + GitHub/Google OAuth |
 | i18n | `@nuxtjs/i18n` (한국어/English, 리소스 파일) |
 | 에이전트 | LangChain 1.x, LangGraph 1.x, Deep Agents, `@langchain/vue` |
-| 모델 | Steelcup vLLM `DeepSeek-V4.1-Flash-1017` |
+| 모델 | Steelcup vLLM `DeepSeek-V4.1-Flash-1214` |
 | 테스트 | Vitest (단위), Playwright (E2E) |
 | 운영 | Docker Compose (app + agent) |
 
@@ -112,11 +112,11 @@ OAuth를 설정하지 않아도 앱은 실행되며, 로그인 페이지에 설�
 ```env
 OPENAI_API_KEY=...
 OPENAI_BASE_URL=http://192.168.50.29:8000/v1
-OPENAI_MODEL=DeepSeek-V4.1-Flash-1017
-OCR_MODEL=DeepSeek-V4.1-Flash-1017
+OPENAI_MODEL=DeepSeek-V4.1-Flash-1214
+OCR_MODEL=DeepSeek-V4.1-Flash-1214
 ```
 
-현재 운영 환경은 Steelcup vLLM의 `DeepSeek-V4.1-Flash-1017`에 연결되어 있다. OpenAI 호환 API라면 `OPENAI_BASE_URL`과 모델명만 바꿔 사용할 수 있다. OCR은 이미지 입력을 지원하는 모델이 필요하다.
+현재 운영 환경은 Steelcup vLLM의 `DeepSeek-V4.1-Flash-1214`에 연결되어 있다. OpenAI 호환 API라면 `OPENAI_BASE_URL`과 모델명만 바꿔 사용할 수 있다. OCR은 이미지 입력을 지원하는 모델이 필요하다.
 
 ## 로컬 개발
 
