@@ -125,6 +125,19 @@ test.describe('노트', () => {
     await expect(image).toBeVisible()
     await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0)
 
+    // 보기 화면에서는 작은 썸네일로 보여준다
+    const thumb = (await page.getByTestId('note-attachment').boundingBox())!
+    expect(thumb.width).toBeLessThanOrEqual(100)
+    expect(thumb.height).toBeLessThanOrEqual(100)
+
+    // 누르면 확대해서 보여준다
+    await page.getByTestId('note-photo-open').click()
+    const viewer = page.getByTestId('note-photo-viewer')
+    await expect(viewer).toBeVisible()
+    await expect(viewer.locator('img')).toBeVisible()
+    await page.getByTestId('note-photo-viewer-close').click()
+    await expect(viewer).toHaveCount(0)
+
     await page.getByTestId('note-photo-delete').click()
     await expect(page.getByTestId('note-attachment')).toHaveCount(0)
   })
