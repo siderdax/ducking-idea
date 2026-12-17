@@ -168,17 +168,19 @@ async function onFileChange(event: Event) {
     v-model:open="open"
     :title="t('capture.title')"
     :description="t('capture.description')"
-    :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-2xl max-h-[90dvh] overflow-y-auto' }"
+    :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-2xl' }"
   >
     <template #content>
-      <UCard :ui="{ body: 'p-4 sm:p-6' }">
+      <UCard
+        :ui="{ root: 'flex min-h-0 flex-1 flex-col', body: 'min-h-0 flex-1 overflow-y-auto p-4 sm:p-6', footer: 'shrink-0' }"
+      >
         <template #header>
           <div>
             <h2 class="text-base font-bold">{{ t('capture.title') }}</h2>
             <p class="mt-0.5 text-xs text-stone-500 dark:text-stone-400">{{ t('capture.description') }}</p>
           </div>
         </template>
-        <form class="space-y-4" @submit.prevent="save">
+        <form id="quick-capture-form" class="space-y-4" @submit.prevent="save">
           <UFormField :label="t('capture.body')" required>
             <UTextarea
               v-model="state.body"
@@ -276,8 +278,10 @@ async function onFileChange(event: Event) {
             variant="subtle"
             :title="ocrMessage"
           />
+        </form>
 
-          <div class="flex justify-end gap-2 pt-1">
+        <template #footer>
+          <div class="flex justify-end gap-2">
             <UButton
               type="button"
               color="neutral"
@@ -287,13 +291,14 @@ async function onFileChange(event: Event) {
             />
             <UButton
               type="submit"
+              form="quick-capture-form"
               icon="i-lucide-plus"
               :label="t('common.save')"
               :loading="saving"
               data-testid="quick-capture-save"
             />
           </div>
-        </form>
+        </template>
       </UCard>
     </template>
   </UModal>
