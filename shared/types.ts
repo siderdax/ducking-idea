@@ -35,7 +35,13 @@ export interface NoteSummary {
   updatedAt: string
 }
 
+export interface NotePhoto {
+  id: string
+  url: string
+}
+
 export interface Note extends NoteSummary {
+  photos: NotePhoto[]
   body: string
   createdAt: string
   linkCount: number

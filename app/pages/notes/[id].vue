@@ -30,20 +30,6 @@ const deleteOpen = ref(false)
 const linkTarget = ref('')
 const photoInput = ref<HTMLInputElement | null>(null)
 const uploadingPhoto = ref(false)
-const viewerIndex = ref<number | null>(null)
-const viewerOpen = computed({
-  get: () => viewerIndex.value !== null,
-  set: (value) => { if (!value) viewerIndex.value = null }
-})
-const viewerPhoto = computed(() =>
-  viewerIndex.value === null ? null : note.value?.attachments[viewerIndex.value] ?? null
-)
-
-function stepViewer(delta: number) {
-  const total = note.value?.attachments.length ?? 0
-  if (viewerIndex.value === null || total < 2) return
-  viewerIndex.value = (viewerIndex.value + delta + total) % total
-}
 
 function snapshot() {
   return JSON.stringify({
@@ -304,35 +290,26 @@ async function remove() {
             @change="onPhotoSelected"
           >
 
-          <div v-if="note.attachments.length" class="flex flex-wrap gap-2">
+          <div v-if="note.attachments.length" class="grid grid-cols-2 gap-2 sm:grid-cols-3">
             <div
               v-for="attachment in note.attachments"
               :key="attachment.id"
-              class="group relative size-20 overflow-hidden rounded-lg border border-stone-200 sm:size-24 dark:border-stone-700"
+              class="group relative overflow-hidden rounded-lg border border-stone-200 dark:border-stone-700"
               data-testid="note-attachment"
             >
-              <button
-                type="button"
-                class="block size-full cursor-zoom-in"
-                :aria-label="t('note.photoEnlarge')"
-                data-testid="note-photo-open"
-                @click="viewerIndex = note.attachments.indexOf(attachment)"
+              <img
+                :src="attachment.url"
+                :alt="`${note.title} photo`"
+                class="aspect-square w-full object-cover"
+                loading="lazy"
               >
-                <img
-                  :src="attachment.url"
-                  :alt="`${note.title} photo`"
-                  class="size-full object-cover"
-                  loading="lazy"
-                  decoding="async"
-                >
-              </button>
               <UButton
                 icon="i-lucide-x"
                 color="error"
                 variant="solid"
                 size="xs"
                 square
-                class="absolute right-1 top-1"
+                class="absolute right-1.5 top-1.5"
                 :aria-label="t('note.photoDelete')"
                 data-testid="note-photo-delete"
                 @click="removeAttachment(attachment.id)"
@@ -451,59 +428,6 @@ async function remove() {
             <UButton color="error" icon="i-lucide-trash-2" :label="t('common.delete')" data-testid="note-delete-confirm" @click="remove" />
           </div>
         </UCard>
-      </template>
-    </UModal>
-
-    <UModal
-      v-model:open="viewerOpen"
-      :title="t('note.photos')"
-      :ui="{ content: 'w-[calc(100vw-1rem)] max-w-4xl bg-black/90 ring-0 divide-y-0', overlay: 'bg-black/60' }"
-    >
-      <template #content>
-        <div
-          v-if="viewerPhoto"
-          class="relative flex items-center justify-center p-2"
-          data-testid="note-photo-viewer"
-          @keydown.left.prevent="stepViewer(-1)"
-          @keydown.right.prevent="stepViewer(1)"
-        >
-          <img
-            :src="viewerPhoto.url"
-            :alt="`${note?.title ?? ''} photo`"
-            class="max-h-[85dvh] max-w-full rounded-md object-contain"
-          >
-          <UButton
-            icon="i-lucide-x"
-            color="neutral"
-            variant="solid"
-            size="sm"
-            square
-            class="absolute right-3 top-3"
-            :aria-label="t('common.close')"
-            data-testid="note-photo-viewer-close"
-            @click="viewerOpen = false"
-          />
-          <template v-if="(note?.attachments.length ?? 0) > 1">
-            <UButton
-              icon="i-lucide-chevron-left"
-              color="neutral"
-              variant="solid"
-              square
-              class="absolute left-3 top-1/2 -translate-y-1/2"
-              :aria-label="t('note.photoPrev')"
-              @click="stepViewer(-1)"
-            />
-            <UButton
-              icon="i-lucide-chevron-right"
-              color="neutral"
-              variant="solid"
-              square
-              class="absolute right-3 top-1/2 -translate-y-1/2"
-              :aria-label="t('note.photoNext')"
-              @click="stepViewer(1)"
-            />
-          </template>
-        </div>
       </template>
     </UModal>
   </div>

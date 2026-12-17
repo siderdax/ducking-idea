@@ -9,12 +9,14 @@ const snippet = computed(() => {
   return truncate(rest)
 })
 const domain = computed(() => domainOf(props.note.url))
+const { t } = useI18n()
+const { openViewer } = usePhotoViewer()
 </script>
 
 <template>
-  <NuxtLink :to="`/notes/${note.id}`" class="group block h-full">
+  <div class="group h-full">
     <UCard
-      class="h-full transition duration-150 hover:-translate-y-0.5 hover:shadow-lg hover:ring-primary/30"
+      class="relative h-full transition duration-150 hover:-translate-y-0.5 hover:shadow-lg hover:ring-primary/30"
       :ui="{ body: 'p-4 sm:p-5' }"
     >
       <div class="flex items-start justify-between gap-2">
@@ -27,7 +29,9 @@ const domain = computed(() => domainOf(props.note.url))
       </div>
 
       <h3 class="mt-3 line-clamp-1 text-base font-bold leading-snug group-hover:text-primary">
-        {{ note.title }}
+        <NuxtLink :to="`/notes/${note.id}`" class="before:absolute before:inset-0 before:content-['']">
+          {{ note.title }}
+        </NuxtLink>
       </h3>
 
       <p
@@ -54,6 +58,26 @@ const domain = computed(() => domainOf(props.note.url))
         <span class="truncate">{{ domain }}</span>
       </div>
 
+      <UCarousel
+        v-if="note.photos.length"
+        v-slot="{ item, index }"
+        :items="note.photos"
+        :ui="{ root: 'relative z-10 mt-3', item: 'basis-auto ps-2', container: '-ms-2' }"
+        align="start"
+        drag-free
+        data-testid="note-card-photos"
+      >
+        <button
+          type="button"
+          class="block size-14 cursor-zoom-in overflow-hidden rounded-md border border-stone-200 dark:border-stone-700"
+          :aria-label="t('note.photoEnlarge')"
+          data-testid="note-card-photo"
+          @click="openViewer(note.photos, index)"
+        >
+          <img :src="item.url" alt="" class="size-full object-cover" loading="lazy" decoding="async">
+        </button>
+      </UCarousel>
+
       <div class="mt-3 flex items-center justify-between text-xs text-stone-500 dark:text-stone-400">
         <RelativeTime :value="note.updatedAt" />
         <span class="flex items-center gap-1">
@@ -62,5 +86,5 @@ const domain = computed(() => domainOf(props.note.url))
         </span>
       </div>
     </UCard>
-  </NuxtLink>
+  </div>
 </template>

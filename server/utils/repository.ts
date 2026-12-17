@@ -15,6 +15,7 @@ import {
   type NoteAttachment,
   type NoteDetail,
   type NoteFilters,
+  type NotePhoto,
   type NoteStatus,
   type NoteSummary,
   type NoteType,
@@ -99,9 +100,10 @@ function toNoteSummary(row: Row, tags: string[]): NoteSummary {
   }
 }
 
-function toNote(row: Row, tags: string[]): Note {
+function toNote(row: Row, tags: string[], photos: NotePhoto[] = []): Note {
   return {
     ...toNoteSummary(row, tags),
+    photos,
     body: asString(row.body),
     createdAt: asString(row.createdAt),
     linkCount: Number(row.linkCount ?? 0),
@@ -329,6 +331,31 @@ export function createRepository(db: DatabaseSync): Repository {
     return rows.map(toNoteAttachment)
   }
 
+  const MAX_CARD_PHOTOS = 6
+
+  function photosFor(noteIds: string[]): Map<string, NotePhoto[]> {
+    const map = new Map<string, NotePhoto[]>()
+    if (!noteIds.length) return map
+    const placeholders = noteIds.map(() => '?').join(', ')
+    const rows = db.prepare(`
+      SELECT a.id, a.note_id AS noteId
+      FROM note_attachments a
+      WHERE a.note_id IN (${placeholders})
+      ORDER BY a.created_at ASC
+    `).all(...noteIds) as Row[]
+
+    for (const row of rows) {
+      const noteId = asString(row.noteId)
+      const id = asString(row.id)
+      const list = map.get(noteId) ?? []
+      if (list.length < MAX_CARD_PHOTOS) {
+        list.push({ id, url: `/api/notes/${noteId}/attachments/${id}/file` })
+        map.set(noteId, list)
+      }
+    }
+    return map
+  }
+
   function setTags(noteId: string, tags: string[]) {
     db.prepare('DELETE FROM note_tags WHERE note_id = ?').run(noteId)
     const insertTag = db.prepare('INSERT INTO tags (name) VALUES (?) ON CONFLICT(name) DO NOTHING')
@@ -487,9 +514,11 @@ export function createRepository(db: DatabaseSync): Repository {
       LIMIT ? OFFSET ?
     `).all(...params, limit, offset) as Row[]
 
-    const tags = tagsFor(rows.map(row => asString(row.id)))
+    const ids = rows.map(row => asString(row.id))
+    const tags = tagsFor(ids)
+    const photos = photosFor(ids)
     return {
-      notes: rows.map(row => toNote(row, tags.get(asString(row.id)) ?? [])),
+      notes: rows.map(row => toNote(row, tags.get(asString(row.id)) ?? [], photos.get(asString(row.id)) ?? [])),
       total: Number(totalRow.total ?? 0)
     }
   }
@@ -510,7 +539,7 @@ export function createRepository(db: DatabaseSync): Repository {
     if (!row) return null
 
     const tags = tagsFor([id]).get(id) ?? []
-    const note = toNote(row, tags)
+    const note = toNote(row, tags, photosFor([id]).get(id) ?? [])
 
     const userCondition = userId ? 'AND n.user_id = ?' : ''
     const userParams = userId ? [userId] : []

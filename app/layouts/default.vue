@@ -28,5 +28,6 @@ const sidebarOpen = useState('sidebar-open', () => false)
     <ChatDock />
     <FloatingActions />
     <QuickCaptureModal />
+    <PhotoViewer />
   </div>
 </template>

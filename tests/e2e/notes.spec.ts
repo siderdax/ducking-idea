@@ -125,19 +125,6 @@ test.describe('노트', () => {
     await expect(image).toBeVisible()
     await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0)
 
-    // 보기 화면에서는 작은 썸네일로 보여준다
-    const thumb = (await page.getByTestId('note-attachment').boundingBox())!
-    expect(thumb.width).toBeLessThanOrEqual(100)
-    expect(thumb.height).toBeLessThanOrEqual(100)
-
-    // 누르면 확대해서 보여준다
-    await page.getByTestId('note-photo-open').click()
-    const viewer = page.getByTestId('note-photo-viewer')
-    await expect(viewer).toBeVisible()
-    await expect(viewer.locator('img')).toBeVisible()
-    await page.getByTestId('note-photo-viewer-close').click()
-    await expect(viewer).toHaveCount(0)
-
     await page.getByTestId('note-photo-delete').click()
     await expect(page.getByTestId('note-attachment')).toHaveCount(0)
   })
@@ -164,5 +151,47 @@ test.describe('노트', () => {
     await page.reload()
     await waitForHydration(page)
     await expect(page.getByText(targetTitle)).toBeVisible()
+  })
+
+  test('노트 카드 하단에 사진 미리보기가 나오고 누르면 확대된다', async ({ page }) => {
+    const title = uniqueTitle('카드 사진')
+    const note = await createNoteViaApi(page, { title, body: '카드 사진 테스트' })
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAFElEQVR4nGP8n2LEAANMDEgANwcAUOsBnYZdQR0AAAAASUVORK5CYII=',
+      'base64'
+    )
+    for (let i = 0; i < 3; i++) {
+      const response = await page.request.post(`/api/notes/${note.id}/attachments`, {
+        multipart: { file: { name: `p${i}.png`, mimeType: 'image/png', buffer: png } }
+      })
+      expect(response.ok()).toBeTruthy()
+    }
+
+    await gotoHydrated(page, `/notes?q=${encodeURIComponent(title)}`)
+    const card = page.locator('[data-slot="root"]', { hasText: title }).first()
+    const thumbs = card.getByTestId('note-card-photo')
+    await expect(thumbs).toHaveCount(3)
+    const box = (await thumbs.first().boundingBox())!
+    expect(box.width).toBeLessThanOrEqual(64)
+
+    // 사진을 누르면 상세로 이동하지 않고 확대 화면이 열린다
+    await thumbs.nth(1).click()
+    await expect(page.getByTestId('photo-viewer')).toBeVisible()
+    await expect(page).toHaveURL(/\/notes\?q=/)
+    await page.getByTestId('photo-viewer-close').click()
+    await expect(page.getByTestId('photo-viewer')).toHaveCount(0)
+
+    // 제목을 누르면 상세로 이동한다
+    // stretched link라 실제 좌표를 눌러서 확인한다
+    const heading = (await page.getByRole('heading', { name: title }).boundingBox())!
+    await page.mouse.click(heading.x + 10, heading.y + heading.height / 2)
+    await expect(page).toHaveURL(new RegExp(`/notes/${note.id}`))
+
+    // 카드의 빈 영역(하단 메타 줄)을 눌러도 상세로 이동한다
+    await gotoHydrated(page, `/notes?q=${encodeURIComponent(title)}`)
+    await expect(card.getByTestId('note-card-photo').first()).toBeVisible()
+    const meta = (await card.getByText('방금 전').boundingBox())!
+    await page.mouse.click(meta.x + meta.width + 40, meta.y + meta.height / 2)
+    await expect(page).toHaveURL(new RegExp(`/notes/${note.id}`))
   })
 })
