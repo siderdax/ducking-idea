@@ -64,7 +64,6 @@ for (const { name, viewport, mobile } of viewports) {
     }
     await expect(save).toBeInViewport({ ratio: 1 })
 
-    await page.screenshot({ path: `/tmp/claude-1000/s/326980918207/scratchpad/qc-${name.replace(/[^a-zA-Z0-9가-힣]/g, '_')}.png` })
     await context.close()
   })
 }
