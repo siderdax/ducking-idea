@@ -80,12 +80,39 @@ function toolCall(name, args) {
 }
 
 async function handle(req, res) {
-  if (req.method === 'GET' && (req.url === '/ok' || req.url === '/v1/ok')) {
+  const parsedUrl = new URL(req.url ?? '/', 'http://127.0.0.1')
+
+  if (req.method === 'GET' && (parsedUrl.pathname === '/ok' || parsedUrl.pathname === '/v1/ok')) {
     sendJson(res, 200, { ok: true })
     return
   }
 
-  if (req.method === 'POST' && (req.url === '/v1/chat/completions' || req.url === '/chat/completions')) {
+  if (req.method === 'GET' && parsedUrl.pathname === '/oembed') {
+    const targetUrl = parsedUrl.searchParams.get('url') ?? ''
+    const match = targetUrl.match(/[?&]v=([\w-]{11})/)
+    const videoId = match?.[1] ?? ''
+
+    if (!videoId || videoId === '404notfound') {
+      sendJson(res, 404, { error: 'not found' })
+      return
+    }
+
+    const fixtures = {
+      dQw4w9WgXcQ: { title: 'Never Gonna Give You Up', author_name: 'Rick Astley' },
+      'M7lc1UVf-VE': { title: 'YouTube Developers Live', author_name: 'Google for Developers' }
+    }
+
+    const item = fixtures[videoId] ?? { title: '테스트 유튜브 영상', author_name: '테스트 채널' }
+    sendJson(res, 200, {
+      type: 'video',
+      version: '1.0',
+      provider_name: 'YouTube',
+      ...item
+    })
+    return
+  }
+
+  if (req.method === 'POST' && (parsedUrl.pathname === '/v1/chat/completions' || parsedUrl.pathname === '/chat/completions')) {
     const body = await readBody(req)
     const messages = body.messages ?? []
     const model = body.model ?? 'mock-model'

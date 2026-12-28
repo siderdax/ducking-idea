@@ -1,3 +1,5 @@
+import { extractYoutubeId } from '../../shared/youtube'
+
 export function formatRelative(value: string, nowDate = new Date(), locale = 'ko'): string {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return ''
@@ -46,10 +48,7 @@ export function domainOf(value: string): string {
 }
 
 export function youtubeId(value: string): string | null {
-  const match = normalizeUrl(value).match(
-    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/
-  )
-  return match?.[1] ?? null
+  return extractYoutubeId(value)
 }
 
 export function truncate(value: string, max = 140): string {

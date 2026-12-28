@@ -26,6 +26,19 @@ const saving = ref(false)
 const ocrLoading = ref(false)
 const ocrMessage = ref('')
 
+const {
+  loading: youtubeLoading,
+  statusMessage: youtubeStatus,
+  onUrlBlur: onYoutubeUrlBlur,
+  flush: flushYoutubeTitle,
+  reset: resetYoutubeTitle
+} = useYoutubeTitleFill({
+  url: () => state.url,
+  body: () => state.body,
+  setBody: (nextBody) => { state.body = nextBody },
+  addedMessage: () => t('note.youtubeTitleAdded')
+})
+
 function clearPendingPhotos() {
   for (const photo of pendingPhotos.value) {
     URL.revokeObjectURL(photo.url)
@@ -35,6 +48,7 @@ function clearPendingPhotos() {
 
 watch(open, (value) => {
   if (!value) {
+    resetYoutubeTitle()
     clearPendingPhotos()
     return
   }
@@ -43,6 +57,7 @@ watch(open, (value) => {
   state.tags = []
   state.url = ''
   ocrMessage.value = ''
+  resetYoutubeTitle()
   clearPendingPhotos()
 })
 
@@ -82,13 +97,15 @@ function removePendingPhoto(id: string) {
 }
 
 async function save() {
-  if (!state.body.trim()) {
-    toast.add({ title: t('capture.bodyRequired'), color: 'error', icon: 'i-lucide-circle-alert' })
-    return
-  }
-
   saving.value = true
   try {
+    await flushYoutubeTitle()
+
+    if (!state.body.trim()) {
+      toast.add({ title: t('capture.bodyRequired'), color: 'error', icon: 'i-lucide-circle-alert' })
+      return
+    }
+
     const note = await $fetch<Note>('/api/notes', {
       method: 'POST',
       body: {
@@ -197,9 +214,25 @@ async function onFileChange(event: Event) {
               v-model="state.url"
               icon="i-lucide-link"
               class="w-full"
+              inputmode="url"
+              autocomplete="url"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              :loading="youtubeLoading"
               :placeholder="t('capture.urlPlaceholder')"
               data-testid="quick-capture-url"
+              @blur="onYoutubeUrlBlur"
             />
+            <p
+              v-if="youtubeStatus"
+              role="status"
+              aria-live="polite"
+              class="mt-1.5 text-xs text-stone-500 dark:text-stone-400"
+              data-testid="quick-capture-youtube-status"
+            >
+              {{ youtubeStatus }}
+            </p>
           </UFormField>
 
           <UFormField :label="t('capture.tags')">

@@ -32,6 +32,7 @@ export default defineNuxtConfig({
     openaiApiKey: process.env.OPENAI_API_KEY || '',
     openaiBaseUrl: process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1',
     ocrModel: process.env.OCR_MODEL || 'gpt-4.1-mini',
+    youtubeOembedUrl: process.env.YOUTUBE_OEMBED_URL || 'https://www.youtube.com/oembed',
     authTestMode: process.env.AUTH_TEST_MODE === '1',
     oauth: {
       github: {

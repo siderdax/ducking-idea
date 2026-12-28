@@ -32,7 +32,8 @@ export default defineConfig({
         NUXT_APP_SECRET: 'e2e-secret-0123456789abcdef0123456789abcdef',
         NUXT_OPENAI_API_KEY: 'mock',
         NUXT_OPENAI_BASE_URL: 'http://127.0.0.1:4010/v1',
-        NUXT_OCR_MODEL: 'mock-vision'
+        NUXT_OCR_MODEL: 'mock-vision',
+        NUXT_YOUTUBE_OEMBED_URL: 'http://127.0.0.1:4010/oembed'
       }
     }
   ],

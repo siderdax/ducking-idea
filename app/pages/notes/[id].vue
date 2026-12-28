@@ -30,6 +30,20 @@ const deleteOpen = ref(false)
 const linkTarget = ref('')
 const photoInput = ref<HTMLInputElement | null>(null)
 const uploadingPhoto = ref(false)
+const urlHeadingId = useId()
+
+const {
+  loading: youtubeLoading,
+  statusMessage: youtubeStatus,
+  onUrlBlur: onYoutubeUrlBlur,
+  flush: flushYoutubeTitle,
+  reset: resetYoutubeTitle
+} = useYoutubeTitleFill({
+  url: () => form.url,
+  body: () => form.body,
+  setBody: (nextBody) => { form.body = nextBody },
+  addedMessage: () => t('note.youtubeTitleAdded')
+})
 
 function snapshot() {
   return JSON.stringify({
@@ -47,6 +61,7 @@ function syncForm(value: NoteDetail) {
   form.tags = [...value.tags]
   form.url = value.url
   form.favorite = value.favorite
+  resetYoutubeTitle(value.url)
   savedSnapshot.value = snapshot()
 }
 
@@ -71,13 +86,15 @@ const candidates = computed(() => {
 })
 
 async function save() {
-  if (!form.body.trim()) {
-    toast.add({ title: t('capture.bodyRequired'), color: 'error', icon: 'i-lucide-circle-alert' })
-    return
-  }
-
   saving.value = true
   try {
+    await flushYoutubeTitle()
+
+    if (!form.body.trim()) {
+      toast.add({ title: t('capture.bodyRequired'), color: 'error', icon: 'i-lucide-circle-alert' })
+      return
+    }
+
     await $fetch(`/api/notes/${id.value}`, {
       method: 'PATCH',
       body: {
@@ -324,14 +341,37 @@ async function remove() {
       <aside class="space-y-4">
         <UCard>
           <template #header>
-            <h2 class="text-sm font-extrabold">{{ t('note.url') }}</h2>
+            <h2 :id="urlHeadingId" class="text-sm font-extrabold">{{ t('note.url') }}</h2>
           </template>
-          <UInput v-model="form.url" icon="i-lucide-link" class="w-full" :placeholder="t('note.urlPlaceholder')" />
+          <UInput
+            v-model="form.url"
+            icon="i-lucide-link"
+            class="w-full"
+            inputmode="url"
+            autocomplete="url"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            :aria-labelledby="urlHeadingId"
+            :loading="youtubeLoading"
+            :placeholder="t('note.urlPlaceholder')"
+            data-testid="note-url"
+            @blur="onYoutubeUrlBlur"
+          />
+          <p
+            v-if="youtubeStatus"
+            role="status"
+            aria-live="polite"
+            class="mt-1.5 text-xs text-stone-500 dark:text-stone-400"
+            data-testid="note-youtube-status"
+          >
+            {{ youtubeStatus }}
+          </p>
 
           <div v-if="ytId" class="mt-3 overflow-hidden rounded-lg border border-stone-200 dark:border-stone-700">
             <iframe
               :src="`https://www.youtube.com/embed/${ytId}`"
-              title="YouTube"
+              :title="note.title ? `YouTube: ${note.title}` : 'YouTube'"
               class="aspect-video w-full"
               loading="lazy"
               allowfullscreen
