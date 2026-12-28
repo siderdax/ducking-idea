@@ -40,6 +40,13 @@ export interface NotePhoto {
   url: string
 }
 
+export interface NoteLocation {
+  latitude: number
+  longitude: number
+  /** 오차 반경(m). 기기가 알려주지 않으면 null */
+  accuracy: number | null
+}
+
 export interface Note extends NoteSummary {
   photos: NotePhoto[]
   body: string
@@ -59,6 +66,8 @@ export interface NoteAttachment {
 }
 
 export interface NoteDetail extends Note {
+  /** 등록 당시 위치. 권한 거부·확인 실패·기능 도입 전 노트는 null */
+  location: NoteLocation | null
   attachments: NoteAttachment[]
   links: NoteSummary[]
   backlinks: NoteSummary[]
@@ -102,6 +111,7 @@ export interface CreateNoteInput {
   tags?: string[]
   url?: string
   favorite?: boolean
+  location?: NoteLocation | null
 }
 
 export interface UpdateNoteInput {

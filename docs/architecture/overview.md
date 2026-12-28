@@ -36,7 +36,7 @@ Nuxt 앱 :3000
 | 테이블 | 역할 |
 | --- | --- |
 | `users` | OAuth 사용자. `provider + provider_id` 유니크 |
-| `notes` | 아이디어 노트. `user_id`, 제목/본문/유형/상태/즐겨찾기/URL |
+| `notes` | 아이디어 노트. `user_id`, 제목/본문/유형/상태/즐겨찾기/URL, 등록 위치(`latitude`/`longitude`/`location_accuracy`, 권한 거부·확인 실패·도입 전 노트는 NULL) |
 | `tags` | 태그 이름(대소문자 무시 유니크) |
 | `note_tags` | 노트-태그 N:M |
 | `note_attachments` | 노트 사진. 파일은 `/data/uploads`에 저장하고 메타데이터만 DB에 보관 |

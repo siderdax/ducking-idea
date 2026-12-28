@@ -425,6 +425,24 @@ async function remove() {
           </div>
         </UCard>
 
+        <UCard v-if="note.location" data-testid="note-location">
+          <template #header>
+            <h2 class="text-sm font-extrabold">{{ t('note.location') }}</h2>
+          </template>
+          <a
+            :href="mapUrl(note.location)"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex items-center gap-2 rounded-lg border border-stone-200 p-3 text-sm font-medium transition hover:border-primary/40 dark:border-stone-700"
+          >
+            <UIcon name="i-lucide-map-pin" class="size-4 shrink-0 text-primary" />
+            <span class="min-w-0">
+              <span class="block">{{ t('note.openMap') }}</span>
+              <span class="block truncate text-xs font-normal text-stone-500 dark:text-stone-400">{{ formatLocation(note.location) }}</span>
+            </span>
+          </a>
+        </UCard>
+
         <UCard v-if="note.backlinks.length">
           <template #header>
             <h2 class="text-sm font-extrabold">{{ t('note.backlinks') }}</h2>

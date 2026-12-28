@@ -1,3 +1,4 @@
+import type { NoteLocation } from '../../shared/types'
 import { extractYoutubeId } from '../../shared/youtube'
 
 export function formatRelative(value: string, nowDate = new Date(), locale = 'ko'): string {
@@ -54,4 +55,13 @@ export function youtubeId(value: string): string | null {
 export function truncate(value: string, max = 140): string {
   const text = value.replace(/\s+/g, ' ').trim()
   return text.length > max ? `${text.slice(0, max)}…` : text
+}
+
+export function mapUrl({ latitude, longitude }: NoteLocation): string {
+  return `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`
+}
+
+export function formatLocation({ latitude, longitude, accuracy }: NoteLocation): string {
+  const coordinates = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`
+  return accuracy === null ? coordinates : `${coordinates} (±${Math.round(accuracy)}m)`
 }

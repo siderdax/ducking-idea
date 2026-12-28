@@ -39,6 +39,19 @@ const {
   addedMessage: () => t('note.youtubeTitleAdded')
 })
 
+const {
+  status: locationStatus,
+  locate,
+  reset: resetLocation,
+  resolveForSave: resolveLocation
+} = useCurrentLocation()
+
+const locationMessage = computed(() => {
+  if (locationStatus.value === 'ready') return t('capture.locationReady')
+  if (locationStatus.value === 'unavailable') return t('capture.locationUnavailable')
+  return t('capture.locationPending')
+})
+
 function clearPendingPhotos() {
   for (const photo of pendingPhotos.value) {
     URL.revokeObjectURL(photo.url)
@@ -49,6 +62,7 @@ function clearPendingPhotos() {
 watch(open, (value) => {
   if (!value) {
     resetYoutubeTitle()
+    resetLocation()
     clearPendingPhotos()
     return
   }
@@ -59,6 +73,7 @@ watch(open, (value) => {
   ocrMessage.value = ''
   resetYoutubeTitle()
   clearPendingPhotos()
+  locate()
 })
 
 onBeforeUnmount(clearPendingPhotos)
@@ -106,12 +121,14 @@ async function save() {
       return
     }
 
+    const location = await resolveLocation()
     const note = await $fetch<Note>('/api/notes', {
       method: 'POST',
       body: {
         body: state.body,
         tags: state.tags,
-        url: normalizeUrl(state.url)
+        url: normalizeUrl(state.url),
+        location
       }
     })
 
@@ -311,6 +328,20 @@ async function onFileChange(event: Event) {
             variant="subtle"
             :title="ocrMessage"
           />
+
+          <p
+            role="status"
+            class="flex items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400"
+            data-testid="quick-capture-location"
+            :data-status="locationStatus"
+          >
+            <UIcon
+              :name="locationStatus === 'unavailable' ? 'i-lucide-map-pin-off' : 'i-lucide-map-pin'"
+              class="size-3.5 shrink-0"
+              :class="{ 'text-primary': locationStatus === 'ready' }"
+            />
+            {{ locationMessage }}
+          </p>
         </form>
 
         <template #footer>

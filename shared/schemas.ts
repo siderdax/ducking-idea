@@ -18,6 +18,12 @@ const noteFields = {
   favorite: z.boolean()
 }
 
+export const noteLocationSchema = z.object({
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+  accuracy: z.number().nonnegative().nullable().optional().default(null)
+})
+
 export const createNoteSchema = z.object({
   title: noteFields.title.optional().default(''),
   body: noteFields.body.optional().default(''),
@@ -25,7 +31,8 @@ export const createNoteSchema = z.object({
   status: noteFields.status.optional().default('seed'),
   tags: noteFields.tags.optional().default([]),
   url: noteFields.url.optional().default(''),
-  favorite: noteFields.favorite.optional().default(false)
+  favorite: noteFields.favorite.optional().default(false),
+  location: noteLocationSchema.nullable().optional().default(null)
 }).refine(
   data => Boolean(data.title.trim() || data.body.trim()),
   { message: '메모를 입력하세요.', path: ['body'] }

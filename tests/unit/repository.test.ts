@@ -158,6 +158,43 @@ describe('notes', () => {
   })
 })
 
+describe('note location', () => {
+  it('stores the location, including zero coordinates', () => {
+    const location = { latitude: 0, longitude: 127.0276, accuracy: 12.5 }
+    const note = repo.createNote({ body: '현장 메모', location })
+    expect(repo.getNote(note.id)?.location).toEqual(location)
+
+    repo.updateNote(note.id, { body: '수정' })
+    expect(repo.getNote(note.id)?.location).toEqual(location)
+    expect(repo.listNotes().notes[0]).not.toHaveProperty('location')
+  })
+
+  it('is null when no location is given', () => {
+    const note = repo.createNote({ body: '위치 없음' })
+    expect(repo.getNote(note.id)?.location).toBeNull()
+  })
+
+  it('migrates existing notes to the no-location state', () => {
+    const legacy = new DatabaseSync(':memory:')
+    legacy.exec(`
+      CREATE TABLE notes (
+        id TEXT PRIMARY KEY, user_id TEXT NOT NULL DEFAULT 'local', title TEXT NOT NULL,
+        body TEXT NOT NULL DEFAULT '', type TEXT NOT NULL DEFAULT 'idea',
+        status TEXT NOT NULL DEFAULT 'seed', favorite INTEGER NOT NULL DEFAULT 0,
+        url TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+      );
+      INSERT INTO notes (id, title, body, created_at, updated_at)
+      VALUES ('old', '기존 노트', '본문', '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z');
+    `)
+    migrate(legacy)
+    migrate(legacy)
+
+    const old = createRepository(legacy).getNote('old')
+    expect(old).toMatchObject({ title: '기존 노트', body: '본문', updatedAt: '2026-12-01T00:00:00.000Z' })
+    expect(old?.location).toBeNull()
+  })
+})
+
 describe('stats', () => {
   it('aggregates counts', () => {
     const a = repo.createNote({ title: 'A', status: 'seed', favorite: true, tags: ['태그'] })

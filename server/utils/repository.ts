@@ -15,6 +15,7 @@ import {
   type NoteAttachment,
   type NoteDetail,
   type NoteFilters,
+  type NoteLocation,
   type NotePhoto,
   type NoteStatus,
   type NoteSummary,
@@ -111,6 +112,15 @@ function toNote(row: Row, tags: string[], photos: NotePhoto[] = []): Note {
   }
 }
 
+function toNoteLocation(row: Row): NoteLocation | null {
+  if (typeof row.latitude !== 'number' || typeof row.longitude !== 'number') return null
+  return {
+    latitude: row.latitude,
+    longitude: row.longitude,
+    accuracy: typeof row.locationAccuracy === 'number' ? row.locationAccuracy : null
+  }
+}
+
 function toNoteAttachment(row: Row): NoteAttachment {
   const noteId = asString(row.noteId)
   const id = asString(row.id)
@@ -188,6 +198,9 @@ export function migrate(db: DatabaseSync) {
       status TEXT NOT NULL DEFAULT 'seed',
       favorite INTEGER NOT NULL DEFAULT 0,
       url TEXT NOT NULL DEFAULT '',
+      latitude REAL,
+      longitude REAL,
+      location_accuracy REAL,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
@@ -250,6 +263,10 @@ export function migrate(db: DatabaseSync) {
 
   ensureColumn(db, 'notes', 'user_id', "TEXT NOT NULL DEFAULT 'local'")
   ensureColumn(db, 'assemblies', 'user_id', "TEXT NOT NULL DEFAULT 'local'")
+  // 기존 노트는 NULL, 즉 "위치 정보 없음" 상태가 된다.
+  ensureColumn(db, 'notes', 'latitude', 'REAL')
+  ensureColumn(db, 'notes', 'longitude', 'REAL')
+  ensureColumn(db, 'notes', 'location_accuracy', 'REAL')
 }
 
 export interface Repository {
@@ -439,8 +456,11 @@ export function createRepository(db: DatabaseSync): Repository {
 
     transaction(() => {
       db.prepare(`
-        INSERT INTO notes (id, user_id, title, body, type, status, favorite, url, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO notes (
+          id, user_id, title, body, type, status, favorite, url,
+          latitude, longitude, location_accuracy, created_at, updated_at
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).run(
         id,
         userId,
@@ -450,6 +470,9 @@ export function createRepository(db: DatabaseSync): Repository {
         status,
         input.favorite ? 1 : 0,
         input.url ?? '',
+        input.location?.latitude ?? null,
+        input.location?.longitude ?? null,
+        input.location?.accuracy ?? null,
         timestamp,
         timestamp
       )
@@ -532,7 +555,8 @@ export function createRepository(db: DatabaseSync): Repository {
     }
 
     const row = db.prepare(`
-      SELECT ${NOTE_COLUMNS}
+      SELECT ${NOTE_COLUMNS},
+        n.latitude, n.longitude, n.location_accuracy AS locationAccuracy
       FROM notes n
       WHERE ${conditions.join(' AND ')}
     `).get(...params) as Row | undefined
@@ -572,6 +596,7 @@ export function createRepository(db: DatabaseSync): Repository {
 
     return {
       ...note,
+      location: toNoteLocation(row),
       attachments: attachmentsFor(id),
       links: getSummaries(links),
       backlinks: getSummaries(backlinks),

@@ -13,7 +13,8 @@ function userIdFrom(config?: RunnableConfig): string {
 }
 
 function json(value: unknown) {
-  return JSON.stringify(value)
+  // 사용자의 좌표는 모델 API로 보내지 않는다.
+  return JSON.stringify(value, (key, item) => key === 'location' ? undefined : item)
 }
 
 const noteType = z.enum(NOTE_TYPES)
