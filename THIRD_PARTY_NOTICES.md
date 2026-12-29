@@ -32,11 +32,13 @@ available in their package directories under `node_modules`.
 | `@langchain/langgraph-sdk` | MIT |
 | `@langchain/openai` | MIT |
 | `@langchain/vue` | MIT |
+| `@mozilla/readability` | Apache-2.0 |
 | `@nuxt/ui` | MIT |
 | `@nuxtjs/i18n` | MIT |
 | `deepagents` | MIT |
 | `dompurify` | MPL-2.0 OR Apache-2.0 |
 | `langchain` | MIT |
+| `linkedom` | ISC |
 | `marked` | MIT |
 | `nuxt` | MIT |
 | `nuxt-auth-utils` | MIT |

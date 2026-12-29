@@ -1,7 +1,7 @@
 import { createDeepAgent } from 'deepagents'
 import { ChatOpenAI } from '@langchain/openai'
 import { SYSTEM_PROMPT } from './prompt'
-import { tools } from './tools'
+import { tools, webPageMiddleware } from './tools'
 
 const model = new ChatOpenAI({
   model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
@@ -15,5 +15,6 @@ const model = new ChatOpenAI({
 export const agent = createDeepAgent({
   model,
   tools,
+  middleware: [webPageMiddleware],
   systemPrompt: SYSTEM_PROMPT
 })

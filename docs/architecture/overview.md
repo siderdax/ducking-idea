@@ -79,7 +79,8 @@ UI에서는 제목·유형 입력을 노출하지 않는다. 제목은 본문 �
 
 - 그래프: `agent/graph.ts`의 `createDeepAgent({ model, tools, systemPrompt })`.
 - 모델: Steelcup vLLM `DeepSeek-V4.1-Flash-1214` (`OPENAI_BASE_URL=http://192.168.50.29:8000/v1`, `OPENAI_MODEL=DeepSeek-V4.1-Flash-1214`, 키는 `.env`). OpenAI 호환 API로 교체 가능.
-- 도구: `search_notes`, `get_note`, `list_recent_notes`, `create_note`, `update_note`, `link_notes`, `list_tags`, `get_stats`, `resurface_ideas`, `create_assembly`, `get_assembly`, `list_assemblies`, `add_note_to_assembly`.
+- 도구: `search_notes`, `get_note`, `list_recent_notes`, `create_note`, `update_note`, `link_notes`, `list_tags`, `get_stats`, `resurface_ideas`, `create_assembly`, `get_assembly`, `list_assemblies`, `add_note_to_assembly`, `read_web_page`.
+- 웹페이지 분석(`read_web_page`, `agent/web-page.ts`): 페이지의 제목·설명·본문을 읽어 요약하고 노트 초안을 만든다(저장 전 확인). 사용자가 채팅에 직접 적은 URL만 읽으며, 메인 에이전트에만 있고 `task` 서브에이전트에는 없다. 공인 IP의 80/443 포트만 연결하고 DNS 결과와 리다이렉트도 검사한다. 본문은 20,000자까지이며, JavaScript로만 그리는 페이지와 영상 내용은 읽지 못한다.
 - 사용자 스코프: 브라우저가 `stream.submit(..., { config: { configurable: { userId } } })`로 로그인 사용자 ID를 전달하고, 각 도구가 `config.configurable.userId`를 읽어 repository를 호출한다.
 - 프론트엔드: `@langchain/vue`의 `useStream({ apiUrl: '/api/agent', assistantId: 'idea_agent' })`. AI SDK는 사용하지 않는다.
 - UI는 별도 `/chat` 페이지가 아니라 전역 플로팅 채팅(`ChatDock`)이다. 레이아웃에 한 번 마운트해 페이지 이동에도 `useStream` 상태와 입력이 유지된다. `useChatPanel`이 열기/닫기/새 대화/프롬프트 전달을 관리한다.
