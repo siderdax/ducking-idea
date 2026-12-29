@@ -1,3 +1,10 @@
+// Notes and chat answers are markdown that the agent may write from untrusted web pages. An image
+// address there could carry note contents away, so the browser only loads media from these places.
+const contentSecurityPolicy = [
+  "img-src 'self' data: blob: https://avatars.githubusercontent.com https://*.googleusercontent.com",
+  "media-src 'self' blob:"
+].join('; ')
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-11',
   devtools: { enabled: false },
@@ -47,6 +54,9 @@ export default defineNuxtConfig({
     public: {
       appName: 'Ducking Idea'
     }
+  },
+  routeRules: {
+    '/**': { headers: { 'Content-Security-Policy': contentSecurityPolicy } }
   },
   app: {
     head: {

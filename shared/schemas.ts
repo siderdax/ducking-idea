@@ -59,6 +59,7 @@ export const assemblyNoteSchema = z.object({
 })
 
 export const ocrSchema = z.object({
-  image: z.string().min(20),
+  // Uploaded bytes only: the model server would fetch any other address, including internal ones.
+  image: z.string().regex(/^data:image\/(jpeg|png|webp|gif);base64,[a-z0-9+/]+=*$/i),
   hint: z.string().max(500).optional().default('')
 })

@@ -125,6 +125,8 @@ UI에서는 제목·유형 입력을 노출하지 않는다. 제목은 본문 �
 ## 보안/한계
 
 - 에이전트 서버는 외부 포트를 열지 않으며 자체 인증이 없다. `server/utils/agent-gateway.ts`가 경계다: 채팅이 쓰는 요청(`commands`의 `run.start`, `stream/events`, `state`, `history`, `runs`, 실행 취소)만 넘기고, 대화마다 `metadata.owner`를 기록해 본인 것만 허용한다. 그 밖의 경로는 404다. 새 SDK 기능이 다른 경로를 쓰면 여기에 추가해야 한다.
+- 마크다운(노트, 브리프, 채팅)은 웹페이지를 읽은 에이전트가 쓸 수 있으므로 CSP `img-src`/`media-src`로 외부 이미지·미디어를 불러오지 않는다(프로필 사진 도메인만 예외). 링크는 눌러야 열린다.
+- OCR은 업로드한 이미지(data URL)만 받는다. 주소를 받으면 모델 서버가 내부망 주소까지 가져온다.
 - OAuth 비밀값과 세션 비밀값은 `.env`로만 주입하고 커밋하지 않는다.
 - SQLite는 단일 노드에 적합하다. 다중 인스턴스/팀 단위로 확장하려면 Postgres + LangGraph checkpointer로 이전한다.
 - LangGraph dev 서버는 개발용이다. 프로덕션에서는 LangSmith Deployment 또는 자체 호스팅 Agent Server를 사용한다.
