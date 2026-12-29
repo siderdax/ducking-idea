@@ -114,10 +114,7 @@ function submit(text: string) {
   if (!text || !user.value?.id) return
   errorText.value = ''
   agentOnline.value = true
-  stream.submit(
-    { messages: [{ type: 'human', content: text }] },
-    { config: { configurable: { userId: user.value.id } } }
-  )
+  stream.submit({ messages: [{ type: 'human', content: text }] })
 }
 
 function onSubmit() {

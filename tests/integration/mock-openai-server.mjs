@@ -62,6 +62,32 @@ function completion(message, finishReason = 'stop', model = 'mock-model') {
   }
 }
 
+// 에이전트 서버는 토큰 스트리밍(SSE)으로 요청한다.
+function sendCompletion(res, request, message, finishReason = 'stop') {
+  const full = completion(message, finishReason, request.model ?? 'mock-model')
+  if (!request.stream) {
+    sendJson(res, 200, full)
+    return
+  }
+
+  const chunk = (delta, reason = null) => res.write(`data: ${JSON.stringify({
+    id: full.id,
+    object: 'chat.completion.chunk',
+    created: full.created,
+    model: full.model,
+    choices: [{ index: 0, delta, finish_reason: reason }]
+  })}\n\n`)
+
+  res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' })
+  chunk({
+    role: 'assistant',
+    content: message.content ?? '',
+    ...message.tool_calls && { tool_calls: message.tool_calls.map((call, index) => ({ index, ...call })) }
+  })
+  chunk({}, finishReason)
+  res.end('data: [DONE]\n\n')
+}
+
 function toolCall(name, args) {
   return {
     role: 'assistant',
@@ -115,21 +141,16 @@ async function handle(req, res) {
   if (req.method === 'POST' && (parsedUrl.pathname === '/v1/chat/completions' || parsedUrl.pathname === '/chat/completions')) {
     const body = await readBody(req)
     const messages = body.messages ?? []
-    const model = body.model ?? 'mock-model'
 
     if (hasImageContent(messages)) {
-      sendJson(res, 200, completion({ role: 'assistant', content: '테스트 OCR 텍스트' }, 'stop', model))
+      sendCompletion(res, body, { role: 'assistant', content: '테스트 OCR 텍스트' })
       return
     }
 
     const lastTool = [...messages].reverse().find(message => message.role === 'tool')
 
     if (!lastTool) {
-      sendJson(res, 200, completion(
-        toolCall('search_notes', { query: '아이디어', limit: 10 }),
-        'tool_calls',
-        model
-      ))
+      sendCompletion(res, body, toolCall('search_notes', { query: '아이디어', limit: 10 }), 'tool_calls')
       return
     }
 
@@ -145,25 +166,17 @@ async function handle(req, res) {
       }
 
       const noteIds = notes.map(note => note.id).filter(Boolean)
-      sendJson(res, 200, completion(
-        toolCall('create_assembly', {
-          title: 'Mock Assembly',
-          summary: 'Mock summary',
-          brief: '## 문제\nMock brief',
-          status: 'draft',
-          noteIds
-        }),
-        'tool_calls',
-        model
-      ))
+      sendCompletion(res, body, toolCall('create_assembly', {
+        title: 'Mock Assembly',
+        summary: 'Mock summary',
+        brief: '## 문제\nMock brief',
+        status: 'draft',
+        noteIds
+      }), 'tool_calls')
       return
     }
 
-    sendJson(res, 200, completion(
-      { role: 'assistant', content: '어셈블을 만들었습니다. Mock Assembly' },
-      'stop',
-      model
-    ))
+    sendCompletion(res, body, { role: 'assistant', content: '어셈블을 만들었습니다. Mock Assembly' })
     return
   }
 

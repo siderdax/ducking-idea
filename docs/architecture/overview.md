@@ -81,7 +81,7 @@ UI에서는 제목·유형 입력을 노출하지 않는다. 제목은 본문 �
 - 모델: Steelcup vLLM `DeepSeek-V4.1-Flash-1214` (`OPENAI_BASE_URL=http://192.168.50.29:8000/v1`, `OPENAI_MODEL=DeepSeek-V4.1-Flash-1214`, 키는 `.env`). OpenAI 호환 API로 교체 가능.
 - 도구: `search_notes`, `get_note`, `list_recent_notes`, `create_note`, `update_note`, `link_notes`, `list_tags`, `get_stats`, `resurface_ideas`, `create_assembly`, `get_assembly`, `list_assemblies`, `add_note_to_assembly`, `read_web_page`.
 - 웹페이지 분석(`read_web_page`, `agent/web-page.ts`): 페이지의 제목·설명·본문을 읽어 요약하고 노트 초안을 만든다(저장 전 확인). 사용자가 채팅에 직접 적은 URL만 읽으며, 메인 에이전트에만 있고 `task` 서브에이전트에는 없다. 공인 IP의 80/443 포트만 연결하고 DNS 결과와 리다이렉트도 검사한다. 본문은 20,000자까지이며, JavaScript로만 그리는 페이지와 영상 내용은 읽지 못한다.
-- 사용자 스코프: 브라우저가 `stream.submit(..., { config: { configurable: { userId } } })`로 로그인 사용자 ID를 전달하고, 각 도구가 `config.configurable.userId`를 읽어 repository를 호출한다.
+- 사용자 스코프: `/api/agent` 프록시가 세션의 사용자 ID를 `config.configurable.userId`에 넣고(브라우저 값은 버림), 각 도구가 이를 읽어 repository를 호출한다.
 - 프론트엔드: `@langchain/vue`의 `useStream({ apiUrl: '/api/agent', assistantId: 'idea_agent' })`. AI SDK는 사용하지 않는다.
 - UI는 별도 `/chat` 페이지가 아니라 전역 플로팅 채팅(`ChatDock`)이다. 레이아웃에 한 번 마운트해 페이지 이동에도 `useStream` 상태와 입력이 유지된다. `useChatPanel`이 열기/닫기/새 대화/프롬프트 전달을 관리한다.
 - 채팅 UI는 `UChatMessages`, `UChatReasoning`, `UChatTool`, `UChatPrompt`, `UChatPromptSubmit`, `UChatShimmer`을 사용한다. `ChatComposer`가 prompt와 footer 전송 버튼을 캡슐화한다.
@@ -124,7 +124,7 @@ UI에서는 제목·유형 입력을 노출하지 않는다. 제목은 본문 �
 
 ## 보안/한계
 
-- 에이전트 서버는 외부 포트를 열지 않는다. 앱 프록시가 세션을 검사한다.
+- 에이전트 서버는 외부 포트를 열지 않으며 자체 인증이 없다. `server/utils/agent-gateway.ts`가 경계다: 채팅이 쓰는 요청(`commands`의 `run.start`, `stream/events`, `state`, `history`, `runs`, 실행 취소)만 넘기고, 대화마다 `metadata.owner`를 기록해 본인 것만 허용한다. 그 밖의 경로는 404다. 새 SDK 기능이 다른 경로를 쓰면 여기에 추가해야 한다.
 - OAuth 비밀값과 세션 비밀값은 `.env`로만 주입하고 커밋하지 않는다.
 - SQLite는 단일 노드에 적합하다. 다중 인스턴스/팀 단위로 확장하려면 Postgres + LangGraph checkpointer로 이전한다.
 - LangGraph dev 서버는 개발용이다. 프로덕션에서는 LangSmith Deployment 또는 자체 호스팅 Agent Server를 사용한다.
