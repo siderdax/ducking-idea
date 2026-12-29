@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { execFile } from 'node:child_process'
 import { createServer, type Server } from 'node:http'
+import { promisify } from 'node:util'
 import { gzipSync } from 'node:zlib'
 import { isPublicAddress, isUrlFromUser, readWebPage, type ReadWebPageOptions } from '../../agent/web-page'
 
@@ -37,6 +39,7 @@ beforeAll(async () => {
       case '/to-private': return send(302, { location: 'http://10.0.0.1/' })
       case '/image': return send(200, { 'content-type': 'image/png' }, 'png')
       case '/slow': return
+      case '/nested': return send(200, html, `<html><body>${'<div>'.repeat(1500)}text${'</div>'.repeat(1500)}</body></html>`)
       default: return send(404, html, 'not found')
     }
   })
@@ -82,6 +85,12 @@ describe('isUrlFromUser', () => {
     ]) {
       expect(isUrlFromUser(url, texts), url).toBe(true)
     }
+  })
+
+  it('stays quick on very long messages', () => {
+    const started = Date.now()
+    isUrlFromUser('http://b.example/', [`http://a.example/${'가'.repeat(30_000)}`, 'a'.repeat(60_000)])
+    expect(Date.now() - started).toBeLessThan(2000)
   })
 
   it('rejects any URL the model changed or invented', () => {
@@ -131,6 +140,48 @@ describe('readWebPage', () => {
     expect((await readWebPage(`${base}/moved`, local)).title).toBe('공유 제목')
     expect((await readWebPage(`${base}/euc-kr`, local)).content).toBe('한글')
   })
+
+  it('gives up on a page that is too costly to parse, without freezing the process', async () => {
+    let longestPause = 0
+    let last = Date.now()
+    const ticker = setInterval(() => {
+      longestPause = Math.max(longestPause, Date.now() - last)
+      last = Date.now()
+    }, 20)
+
+    try {
+      await expect(readWebPage(`${base}/nested`, { ...local, parseTimeoutMs: 1000 })).rejects.toThrow('너무 복잡')
+    } finally {
+      clearInterval(ticker)
+    }
+    expect(longestPause).toBeLessThan(500)
+    // The next page is read as usual.
+    expect((await readWebPage(`${base}/article`, local)).content).toContain('두 번째 문단이다.')
+  }, 60_000)
+
+  it('parses in a server whose start-up hooks break inside threads', async () => {
+    // `langgraphjs dev` starts Node with a preload that throws in a worker thread.
+    const hooks = `
+      import { registerHooks } from 'node:module'
+      import { isMainThread } from 'node:worker_threads'
+      if (!isMainThread) throw new Error('inherited start-up hook')
+      registerHooks({ resolve(specifier, context, next) {
+        try { return next(specifier, context) }
+        catch (error) { if (specifier.startsWith('.')) return next(specifier + '.ts', context); throw error }
+      } })
+    `
+    const script = `
+      const { readWebPage } = await import('./agent/web-page.ts')
+      const page = await readWebPage('${base}/article', {
+        isAllowedAddress: address => address === '127.0.0.1', allowedPorts: ['${new URL(base).port}']
+      })
+      console.log(page.title)
+    `
+    const { stdout } = await promisify(execFile)(process.execPath, [
+      '--import', `data:text/javascript,${encodeURIComponent(hooks)}`, '--input-type=module', '--eval', script
+    ])
+    expect(stdout.trim()).toBe('공유 제목')
+  }, 30_000)
 
   it('limits the size and warns when there is no readable text', async () => {
     const huge = await readWebPage(`${base}/huge`, { ...local, maxBytes: 100_000, maxChars: 1000 })

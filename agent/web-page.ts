@@ -3,9 +3,8 @@ import { request as httpRequest, type IncomingMessage } from 'node:http'
 import { request as httpsRequest } from 'node:https'
 import { BlockList, isIP, type LookupFunction } from 'node:net'
 import type { Readable } from 'node:stream'
+import { Worker } from 'node:worker_threads'
 import { createBrotliDecompress, createGunzip, createInflate } from 'node:zlib'
-import { Readability } from '@mozilla/readability'
-import { parseHTML } from 'linkedom'
 import { fetchYoutubeMetadata } from '../server/utils/youtube'
 import { extractYoutubeId } from '../shared/youtube'
 
@@ -14,6 +13,8 @@ const MAX_BYTES = 3 * 1024 * 1024
 const MAX_CHARS = 20_000
 const MAX_REDIRECTS = 5
 const THIN_CONTENT_CHARS = 200
+const PARSE_TIMEOUT_MS = 10_000
+const MAX_URL_CHARS = 2_048
 
 export class WebPageError extends Error {
   constructor(message: string, options?: ErrorOptions) {
@@ -35,6 +36,7 @@ export interface WebPage {
 export interface ReadWebPageOptions {
   signal?: AbortSignal
   timeoutMs?: number
+  parseTimeoutMs?: number
   maxBytes?: number
   maxChars?: number
   /** 테스트에서 로컬 서버를 읽을 때만 바꾼다. */
@@ -87,8 +89,11 @@ export function isUrlFromUser(url: string, userTexts: string[]): boolean {
   const target = hrefOf(url.trim())
   if (!target) return false
 
-  return userTexts.some(text =>
-    (text.match(/https?:\/\/[^\s<>"'`]+|(?:[a-z0-9-]+\.)+[a-z]{2,}[^\s<>"'`]*/gi) ?? []).some((token) => {
+  // 아래 비교는 길이의 제곱만큼 걸리므로, 주소로 보기에 너무 긴 부분은 잘라 낸다.
+  const words = userTexts.flatMap(text => text.split(/\s+/)).map(word => word.slice(0, MAX_URL_CHARS))
+
+  return words.some(word =>
+    (word.match(/https?:\/\/[^\s<>"'`]+|(?:[a-z0-9-]+\.)+[a-z]{2,}[^\s<>"'`]*/gi) ?? []).some((token) => {
       // "…/post를", "(…/post)." 처럼 붙어 온 조사와 문장부호를 한 글자씩 떼며 비교한다.
       for (let candidate = token; candidate; candidate = candidate.slice(0, -1)) {
         if (hrefOf(candidate) === target) return true
@@ -236,39 +241,61 @@ function tidy(text: string): string {
     .trim()
 }
 
-function textOf(html: string): string {
-  const spaced = html.replace(/<(?:br|\/(?:p|div|li|h[1-6]|tr|pre|blockquote|section|article))\b[^>]*>/gi, '$&\n')
-  const { document } = parseHTML(`<!doctype html><html><body>${spaced}</body></html>`)
-  return tidy(document.body.textContent ?? '')
+interface Extracted {
+  title: string
+  description: string
+  siteName: string
+  article: string
+  body: string
 }
 
-function extractHtml(html: string) {
-  const { document } = parseHTML(html)
-  const meta = (name: string) =>
-    document.querySelector(`meta[property="${name}"], meta[name="${name}"]`)?.getAttribute('content')?.trim() ?? ''
+function runExtractor(html: string, timeoutMs: number, signal?: AbortSignal): Promise<Extracted> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(signal.reason)
 
-  const title = meta('og:title') || (document.querySelector('title')?.textContent ?? '').trim()
-  const description = meta('og:description') || meta('description') || meta('twitter:description')
-  const siteName = meta('og:site_name')
+    const worker = new Worker(new URL('./extract-html.mjs', import.meta.url), {
+      // LangGraph 서버의 시작 옵션(preload)은 스레드 안에서 오류가 난다. 순수 JS라 필요 없다.
+      execArgv: [],
+      workerData: { html, thinChars: THIN_CONTENT_CHARS },
+      resourceLimits: { maxOldGenerationSizeMb: 256 }
+    })
+    const finish = () => {
+      clearTimeout(timer)
+      signal?.removeEventListener('abort', onAbort)
+      void worker.terminate()
+    }
+    const fail = (error: unknown) => {
+      finish()
+      reject(error)
+    }
+    const onAbort = () => fail(signal!.reason)
+    const timer = setTimeout(() => fail(new WebPageError('페이지 구조가 너무 복잡해 읽지 못했습니다.')), timeoutMs)
 
-  for (const element of document.querySelectorAll('script, style, noscript, template, svg, iframe')) {
-    element.remove()
-  }
-  // Readability가 문서를 바꾸므로 대체 본문은 먼저 떠 둔다.
-  const fallback = document.body?.innerHTML ?? ''
+    signal?.addEventListener('abort', onAbort, { once: true })
+    worker.once('message', (result: Extracted) => {
+      finish()
+      resolve(result)
+    })
+    worker.once('error', (error) => {
+      console.error('웹페이지 해석 스레드 오류:', error)
+      fail(new WebPageError('페이지를 해석하지 못했습니다.', { cause: error }))
+    })
+    worker.once('exit', () => fail(new WebPageError('페이지를 해석하지 못했습니다.')))
+  })
+}
 
-  let article = ''
-  try {
-    article = textOf(new Readability(document as unknown as Document).parse()?.content ?? '')
-  } catch {
-    article = ''
-  }
+// 한 번에 하나만 해석한다. 무거운 페이지가 몰려도 CPU 하나와 정해진 메모리만 쓴다.
+let extracting: Promise<unknown> = Promise.resolve()
 
-  const content = article.length >= THIN_CONTENT_CHARS
-    ? article
-    : textOf(fallback.replace(/<(nav|header|footer|aside)\b[\s\S]*?<\/\1>/gi, ''))
+async function extractHtml(html: string, timeoutMs: number, signal?: AbortSignal) {
+  const run = () => runExtractor(html, timeoutMs, signal)
+  const result = extracting.then(run, run)
+  extracting = result.catch(() => {})
+  const { title, description, siteName, article, body } = await result
 
-  return { title, description, siteName, content: content.length > article.length ? content : article }
+  const main = tidy(article)
+  const whole = main.length < THIN_CONTENT_CHARS ? tidy(body) : ''
+  return { title, description, siteName, content: whole.length > main.length ? whole : main }
 }
 
 export async function readWebPage(rawUrl: string, options: ReadWebPageOptions = {}): Promise<WebPage> {
@@ -295,7 +322,7 @@ export async function readWebPage(rawUrl: string, options: ReadWebPageOptions = 
 
   const text = decode(page.bytes, page.contentType)
   const extracted = /html|xml/.test(page.contentType)
-    ? extractHtml(text)
+    ? await extractHtml(text, options.parseTimeoutMs ?? PARSE_TIMEOUT_MS, options.signal)
     : { title: '', description: '', siteName: '', content: tidy(text) }
 
   const result: WebPage = {
